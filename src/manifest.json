@@ -1,0 +1,75 @@
+{
+    "name" : "Sager",
+    "appid" : "__UNI__DB870EC",
+    "description" : "Privacy-focused flight logger",
+    "versionName" : "0.4.28",
+    "versionCode" : "100",
+    "transformPx" : false,
+    "app-plus" : {
+        "modules" : {
+            "SQLite" : {},
+            "Geolocation" : {},
+            "Maps" : {}
+        },
+        "distribute" : {
+            "android" : {
+                "permissions" : [
+                    "<uses-permission android:name=\"android.permission.ACCESS_COARSE_LOCATION\"/>",
+                    "<uses-permission android:name=\"android.permission.ACCESS_FINE_LOCATION\"/>",
+                    "<uses-permission android:name=\"android.permission.WRITE_EXTERNAL_STORAGE\"/>"
+                ]
+            },
+            "sdkConfigs" : {
+                "geolocation" : {
+                    "tencent" : {
+                        "__platform__" : [ "android" ],
+                        "apikey_ios" : "",
+                        "apikey_android" : "UITBZ-R3FW4-7EPUB-FRWQT-QIOHK-DSFOV"
+                    }
+                },
+                "maps" : {
+                    "tencent" : {
+                        "appkey_android" : "UITBZ-R3FW4-7EPUB-FRWQT-QIOHK-DSFOV",
+                        "appkey_ios" : ""
+                    }
+                }
+            },
+            "ios" : {
+                "dSYMs" : false
+            },
+            "icons" : {
+                "android" : {
+                    "hdpi" : "Y:/flight/PixPin_2026-01-18_21-14-00.png",
+                    "xhdpi" : "Y:/flight/PixPin_2026-01-18_21-14-00.png",
+                    "xxhdpi" : "Y:/flight/PixPin_2026-01-18_21-14-00.png",
+                    "xxxhdpi" : "Y:/flight/PixPin_2026-01-18_21-14-00.png"
+                }
+            }
+        },
+        "safearea" : {
+            "bottom" : {
+                "offset" : "none"
+            }
+        }
+    },
+    "quickapp" : {},
+    "mp-weixin" : {
+        "appid" : "",
+        "setting" : {
+            "urlCheck" : false
+        },
+        "usingComponents" : true
+    },
+    "vueVersion" : "3",
+    "h5" : {
+        "sdkConfigs" : {
+            "maps" : {
+                "amap" : {
+                    "key" : "",
+                    "securityJsCode" : "",
+                    "serviceHost" : ""
+                }
+            }
+        }
+    }
+}

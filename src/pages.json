@@ -1,0 +1,43 @@
+	{
+		"pages": [
+			{
+				"path": "pages/index/index",
+				"style": {
+					"navigationStyle": "custom",
+					"app-plus": {
+						"contentAdjust": false
+					}
+				}
+			},
+			{
+				"path": "pages/logs/list",
+				"style": {
+					"navigationBarTitleText": "记录列表"
+				}
+			},
+			{
+				"path": "pages/auth/auth",
+				"style": {
+					"navigationBarTitleText": "身份认证"
+				}
+			},
+			{
+				"path": "pages/auth/account",
+				"style": {
+					"navigationStyle": "custom"
+				}
+			},
+			{
+				"path": "pages/settings/settings",
+				"style": {
+					"navigationStyle": "custom"
+				}
+			}
+		],
+		"globalStyle": {
+			"navigationBarTextStyle": "black",
+			"navigationBarTitleText": "Sage Log",
+			"navigationBarBackgroundColor": "#F8FAFC",
+			"backgroundColor": "#F8FAFC"
+		}
+	}
