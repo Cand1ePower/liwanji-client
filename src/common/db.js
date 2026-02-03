@@ -101,7 +101,7 @@ export default {
 				duration: logData.durationSeconds || 0,
 				mode: logData.mode || 'SOLO',
 				score: logData.score || 0,
-				city: logData.location?.cityName || 'Unknown',
+				city: logData.location?.cityName || '',
 				// 预留扩展：如果有天气等额外信息，转成 JSON 存入
 				meta_json: logData.meta ? JSON.stringify(logData.meta) : '{}'
 			};

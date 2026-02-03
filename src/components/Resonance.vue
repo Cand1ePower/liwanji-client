@@ -90,8 +90,14 @@
                 {{ item.mode === 'SOLO' ? (mode==='AVIATION'?'单机':'独奏') : (mode==='AVIATION'?'联队':'共鸣') }}
               </view>
             </view>
-            <view class="signal-track">
-               <view class="signal-fill" :class="bgAccent" :style="{ width: Math.min(item.duration / 60 * 10, 100) + '%' }"></view>
+            <view class="info-row">
+              <view class="signal-track">
+                 <view class="signal-fill" :class="bgAccent" :style="{ width: Math.min(item.duration / 60 * 10, 100) + '%' }"></view>
+              </view>
+              <view class="city-tag" v-if="item.city">
+                <text class="city-icon">📍</text>
+                <text class="city-text">{{ item.city }}</text>
+              </view>
             </view>
           </view>
 
@@ -119,13 +125,20 @@
 <script>
 import request from '@/common/request.js';
 
+// Module-level cache
+let lastRefreshTime = 0;
+let cachedStats = { last_hour_count: 0, yesterday_total: 0, trend: [] };
+let cachedList = [];
+
 export default {
   props: ['mode'],
   data() {
     return {
-      stats: { last_hour_count: 0, yesterday_total: 0, trend: [] },
-      list: [],
-      loading: false
+      // Initialize from cache
+      stats: JSON.parse(JSON.stringify(cachedStats)), 
+      list: [...cachedList],
+      loading: false,
+      timer: null
     };
   },
   computed: {
@@ -165,17 +178,41 @@ export default {
       return trend.filter((_, i) => i % step === 0).map(t => t.time);
     }
   },
-  mounted() { this.fetchData(); },
+  mounted() { 
+    this.tryAutoRefresh();
+    // Check every 1 minute if it's time to refresh
+    this.timer = setInterval(() => {
+        this.tryAutoRefresh();
+    }, 60 * 1000);
+  },
+  beforeUnmount() {
+    if (this.timer) clearInterval(this.timer);
+  },
   methods: {
+    tryAutoRefresh() {
+        const now = Date.now();
+        // Refresh if cache is empty OR 10 minutes (600000ms) have passed
+        // Use cachedList length check to avoid re-fetching if component just mounted with empty data but cache was valid (unlikely but safe)
+        if (cachedList.length === 0 || now - lastRefreshTime > 600000) {
+            this.fetchData();
+        }
+    },
     async fetchData() {
       if (this.loading) return;
       this.loading = true;
       try {
         const statsRes = await request({ url: '/resonance/stats', method: 'GET' });
-        if (statsRes.code === 0) this.stats = statsRes.data;
+        if (statsRes.code === 0) {
+            this.stats = statsRes.data;
+            cachedStats = JSON.parse(JSON.stringify(statsRes.data)); // key: update cache
+        }
         
         const listRes = await request({ url: '/log/list', method: 'GET', data: { public: true, limit: 10 } });
-        if (listRes && listRes.code === 0) this.list = listRes.data || [];
+        if (listRes && listRes.code === 0) {
+            this.list = listRes.data || [];
+            cachedList = [...this.list]; // key: update cache
+            lastRefreshTime = Date.now();
+        }
       } catch (e) { console.error(e); } finally { this.loading = false; }
     },
     formatTimeShort(ts) {
@@ -365,9 +402,18 @@ export default {
 .AVIATION .mode-mini-tag { background: rgba(0,0,0,0.05); }
 .FANTASY .mode-mini-tag { background: rgba(255,255,255,0.1); }
 
+/* 信息行 */
+.info-row { display: flex; align-items: center; gap: 12rpx; }
+
 /* 信号条 - 增粗 */
 .signal-track { width: 140rpx; height: 6rpx; background: rgba(128,128,128,0.1); border-radius: 3rpx; overflow: hidden; }
 .signal-fill { height: 100%; opacity: 0.7; }
+
+/* 城市标签 */
+.city-tag { display: flex; align-items: center; padding: 2rpx 8rpx; border-radius: 6rpx; background: rgba(128,128,128,0.08); }
+.FANTASY .city-tag { background: rgba(255,255,255,0.05); }
+.city-icon { font-size: 16rpx; margin-right: 4rpx; }
+.city-text { font-size: 18rpx; font-weight: 600; opacity: 0.7; }
 
 /* 右侧：数据 */
 .strip-right { display: flex; flex-direction: column; align-items: flex-end; width: 90rpx; }

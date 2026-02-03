@@ -17,6 +17,7 @@
 					ref="dashboard"
 					@dateClick="onDateClick"
 					@quickRecord="onQuickRecord"
+					@stopRecording="onStopRecording"
 				/>
 				
 				<Stats 
@@ -243,6 +244,19 @@ export default {
 					this.showLogger = true;
 				}
 			} catch(e) { console.error(e); }
+		},
+		onStopRecording(data) {
+			this.editingLog = {
+				id: null,
+				startTime: data.startTime,
+				durationSeconds: data.duration,
+				isRealTime: true, // Special flag for Logger.vue
+				mode: 'SOLO',
+				score: 4,
+				notes: ''
+			};
+			this.showLogList = false;
+			this.showLogger = true;
 		},
 		onEditLog(log) {
 			this.editingLog = log;

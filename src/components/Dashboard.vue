@@ -47,22 +47,50 @@
     </view>
 
     <view class="action-section">
-      <view class="action-item glass-panel" :class="itemClass" @click="triggerAction">
-        <view class="menu-left">
-          <view class="icon-sq" :class="bgLight">
-            <text class="action-emoji">{{ mode === 'AVIATION' ? (hasLogForSelected ? '📂' : '🚀') : (hasLogForSelected ? '📜' : '✒️') }}</text>
+      <!-- 常规操作按钮组 -->
+      <view class="action-group" v-if="!isRecording">
+        <view class="action-item glass-panel" :class="itemClass" @click="triggerAction">
+          <view class="menu-left">
+            <view class="icon-sq" :class="bgLight">
+              <text class="action-emoji">{{ mode === 'AVIATION' ? (hasLogForSelected ? '📂' : '🚀') : (hasLogForSelected ? '📜' : '✒️') }}</text>
+            </view>
+            <view class="menu-text">
+              <text class="menu-title" :class="textClass">
+                {{ hasLogForSelected ? '查看归档' : '添加记录' }}
+              </text>
+              <text class="menu-desc">
+                {{ mode === 'AVIATION' ? (hasLogForSelected ? '>> 正在解密飞行数据...' : '>> 飞行前检查完成') : (hasLogForSelected ? '>> 正在研读远古卷轴...' : '>> 铭刻新的符文') }}
+              </text>
+            </view>
           </view>
-          <view class="menu-text">
-            <text class="menu-title" :class="textClass">
-              {{ hasLogForSelected ? '查看归档' : '添加记录' }}
-            </text>
-            <text class="menu-desc">
-              {{ mode === 'AVIATION' ? (hasLogForSelected ? '>> 正在解密飞行数据...' : '>> 飞行前检查完成') : (hasLogForSelected ? '>> 正在研读远古卷轴...' : '>> 铭刻新的符文') }}
-            </text>
+          <view class="arrow-box" :class="bgLight">
+            <text class="arrow" :class="textAccent">→</text>
           </view>
         </view>
-        <view class="arrow-box" :class="bgLight">
-          <text class="arrow" :class="textAccent">→</text>
+
+        <!-- 新增：开始记录按钮 -->
+        <view class="action-item glass-panel" :class="itemClass" @click="startRecording">
+          <view class="menu-left">
+            <view class="icon-sq" :class="bgLight">
+              <text class="action-emoji">{{ mode === 'AVIATION' ? '⏱️' : '⏳' }}</text>
+            </view>
+            <view class="menu-text">
+              <text class="menu-title" :class="textClass">开始记录</text>
+              <text class="menu-desc">>> 实时记录模式</text>
+            </view>
+          </view>
+          <view class="arrow-box" :class="bgLight">
+            <text class="arrow" :class="textAccent">→</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 计时器组件 (点击展开后的形态) -->
+      <view class="stopwatch-container" v-else @click="stopRecording">
+        <view class="stopwatch-circle glass-panel" :class="[itemClass, { 'pulse-active': isRecording }]">
+           <view class="pulse-ring" :class="bgAccent"></view>
+           <text class="timer-display" :class="textAccent">{{ recordDurationDisplay }}</text>
+           <text class="timer-label">Tap to Finish</text>
         </view>
       </view>
     </view>
@@ -84,7 +112,13 @@ export default {
       currentDate: new Date(),
       logDates: [],
       animClass: '',
-      touchStartX: 0
+      touchStartX: 0,
+      
+      // Recording State
+      isRecording: false,
+      recordStartTime: 0,
+      recordDurationDisplay: '00:00',
+      recordTimer: null
     };
   },
   computed: {
@@ -199,7 +233,40 @@ export default {
         this.currentDate = d;
         this.animClass = '';
       }, 200);
+    },
+
+    // --- Recording Logic ---
+    startRecording() {
+        this.isRecording = true;
+        this.recordStartTime = Date.now();
+        this.recordDurationDisplay = '00:00';
+        
+        if (this.recordTimer) clearInterval(this.recordTimer);
+        this.recordTimer = setInterval(this.updateTimer, 1000);
+    },
+    updateTimer() {
+        const diff = Math.floor((Date.now() - this.recordStartTime) / 1000);
+        const m = Math.floor(diff / 60).toString().padStart(2, '0');
+        const s = (diff % 60).toString().padStart(2, '0');
+        this.recordDurationDisplay = `${m}:${s}`;
+    },
+    stopRecording() {
+        if (this.recordTimer) clearInterval(this.recordTimer);
+        this.isRecording = false;
+        
+        const now = Date.now();
+        const duration = Math.floor((now - this.recordStartTime) / 1000);
+        
+        // Emit data to parent
+        this.$emit('stopRecording', {
+            startTime: this.recordStartTime,
+            endTime: now,
+            duration: Math.max(1, duration) // Min 1 sec
+        });
     }
+  },
+  beforeDestroy() {
+     if(this.recordTimer) clearInterval(this.recordTimer);
   }
 };
 </script>
@@ -396,4 +463,34 @@ export default {
   font-size: 20rpx; font-weight: 700; letter-spacing: 2rpx; 
   font-family: monospace;
 }
+
+/* --- Stopwatch UI --- */
+.stopwatch-container {
+    padding: 20rpx 40rpx;
+    display: flex; justify-content: center;
+    animation: fadeIn 0.3s ease-out;
+}
+.stopwatch-circle {
+    width: 300rpx; height: 300rpx; border-radius: 50%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    position: relative;
+}
+.pulse-active { animation: pulse 2s infinite; }
+.pulse-ring {
+    position: absolute; inset: -10rpx; border-radius: 50%; opacity: 0.2;
+    border: 2px solid currentColor;
+    animation: ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+.timer-display {
+    font-size: 64rpx; font-weight: 900; font-family: 'DIN Alternate', monospace;
+    z-index: 2;
+}
+.timer-label {
+    font-size: 20rpx; opacity: 0.6; font-weight: 700; letter-spacing: 2rpx; margin-top: 10rpx;
+    text-transform: uppercase; z-index: 2;
+}
+
+@keyframes fadeIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+@keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.02); } 100% { transform: scale(1); } }
+@keyframes ping { 75%, 100% { transform: scale(1.4); opacity: 0; } }
 </style>

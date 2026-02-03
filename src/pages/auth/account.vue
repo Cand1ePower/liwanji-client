@@ -329,7 +329,7 @@ export default {
 }
 .border-bottom { border-bottom: 1px solid rgba(128,128,128,0.1); }
 
-.row-label { display: flex; flex-direction: column; }
+.row-label { display: flex; flex-direction: column;; }
 .label-cn { font-size: 26rpx; font-weight: 700; }
 .label-en { margin-top: 2rpx; }
 

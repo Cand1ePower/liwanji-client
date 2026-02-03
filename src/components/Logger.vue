@@ -15,36 +15,62 @@
 					<view class="content-wrapper fade-in" v-if="isContentReady">
 						
 						<view class="card glass-panel" :class="cardBg">
-							<view class="instrument-row">
-								<picker mode="time" :value="selectedTime" @change="onTimeChange" class="inst-left">
-									<text class="label">归航时刻 (END)</text>
-									<view class="val-group">
-										<text class="num-big">{{ selectedTime }}</text>
-										<text class="icon-indicator">▼</text>
+							<!-- 实时记录模式：只读展示 -->
+							<view v-if="editLog && editLog.isRealTime" class="realtime-info">
+								<view class="rt-row">
+									<view class="rt-item">
+										<text class="label">START TIME</text>
+										<text class="rt-val">{{ formatTime(editLog.startTime) }}</text>
 									</view>
-								</picker>
-								<view class="inst-right">
-									<text class="label">{{ mode === 'AVIATION' ? '滞空时长 (DUR)' : '咏唱周期 (CYC)' }}</text>
+									<view class="rt-arrow">→</view>
+									<view class="rt-item">
+										<text class="label">END TIME</text>
+										<text class="rt-val">{{ formatTime(editLog.startTime + editLog.durationSeconds * 1000) }}</text>
+									</view>
+								</view>
+								<view class="rt-dur">
+									<text class="label">TOTAL DURATION</text>
 									<view class="val-group">
-										<text class="num-big" :class="accentColor">{{ duration }}</text>
+										<text class="num-big" :class="accentColor">{{ Math.floor(editLog.durationSeconds / 60) }}</text>
 										<text class="unit">MIN</text>
+										<text class="num-small">{{ editLog.durationSeconds % 60 }}S</text>
 									</view>
 								</view>
 							</view>
-							
-							<view class="slider-container">
-								<slider 
-									class="custom-slider"
-									:value="duration" 
-									@changing="onDurationChange" 
-									@change="onDurationChange" 
-									min="1" max="180" step="1" 
-									:activeColor="mode === 'AVIATION' ? '#4f46e5' : '#fbbf24'" 
-									block-size="24"
-									backgroundColor="rgba(128,128,128,0.15)"
-								/>
-								<view class="ruler-marks"></view>
-							</view>
+
+							<!-- 普通模式：可调节 -->
+							<block v-else>
+								<view class="instrument-row">
+									<picker mode="time" :value="selectedTime" @change="onTimeChange" class="inst-left">
+										<text class="label">归航时刻 (END)</text>
+										<view class="val-group">
+											<text class="num-big">{{ selectedTime }}</text>
+											<text class="icon-indicator">▼</text>
+										</view>
+									</picker>
+									<view class="inst-right">
+										<text class="label">{{ mode === 'AVIATION' ? '滞空时长 (DUR)' : '咏唱周期 (CYC)' }}</text>
+										<view class="val-group">
+											<text class="num-big" :class="accentColor">{{ duration }}</text>
+											<text class="unit">MIN</text>
+										</view>
+									</view>
+								</view>
+								
+								<view class="slider-container">
+									<slider 
+										class="custom-slider"
+										:value="duration" 
+										@changing="onDurationChange" 
+										@change="onDurationChange" 
+										min="1" max="180" step="1" 
+										:activeColor="mode === 'AVIATION' ? '#4f46e5' : '#fbbf24'" 
+										block-size="24"
+										backgroundColor="rgba(128,128,128,0.15)"
+									/>
+									<view class="ruler-marks"></view>
+								</view>
+							</block>
 						</view>
 
 						<view class="card glass-panel" :class="cardBg">
@@ -222,6 +248,10 @@ export default {
 		onTouchEnd() { 
 			if(this.moveY > 80) this.closeModal(); 
 			this.startY = 0; this.moveY = 0; 
+		},
+		formatTime(ts) {
+			const d = new Date(ts);
+			return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
 		}
 	}
 };
@@ -301,7 +331,16 @@ export default {
 .val-group { display: flex; align-items: baseline; }
 .num-big { font-size: 60rpx; font-weight: 900; line-height: 1; font-family: 'DIN Alternate', 'Impact', sans-serif; letter-spacing: -1px; }
 .unit { font-size: 22rpx; margin-left: 8rpx; opacity: 0.6; font-weight: 700; }
+.num-small { font-size: 26rpx; margin-left: 12rpx; font-weight: 700; opacity: 0.8; align-self: baseline; }
 .icon-indicator { font-size: 20rpx; opacity: 0.3; margin-left: 10rpx; transform: rotate(90deg); }
+
+/* --- 实时模式专用 --- */
+.realtime-info { width: 100%; display: flex; flex-direction: column; gap: 30rpx; padding-bottom: 20rpx; }
+.rt-row { display: flex; justify-content: space-between; align-items: center; }
+.rt-item { display: flex; flex-direction: column; align-items: center; background: rgba(0,0,0,0.03); padding: 12rpx 24rpx; border-radius: 16rpx; width: 40%; }
+.rt-val { font-family: 'DIN Alternate', monospace; font-size: 32rpx; font-weight: 900; }
+.rt-arrow { font-weight: 900; opacity: 0.3; }
+.rt-dur { display: flex; flex-direction: column; align-items: center; border-top: 1px dashed rgba(128,128,128,0.2); padding-top: 20rpx; }
 
 /* --- 滑块与刻度线 --- */
 .slider-container { position: relative; padding-bottom: 10rpx; }

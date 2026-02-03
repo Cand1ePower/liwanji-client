@@ -147,6 +147,10 @@ export default {
                  const email = data.email || innerData.email || this.email;
                  if (email) uni.setStorageSync('sage_user_email', email);
 
+                 const nickname = data.nickname || innerData.nickname;
+                 if (nickname) uni.setStorageSync('sage_user_nickname', nickname);
+
+
                  uni.showToast({ title: 'Welcome', icon: 'success' });
                  
                  // 区分：注册 vs 登录
@@ -252,9 +256,11 @@ export default {
                  if (token) uni.setStorageSync('auth_token', token);
                  if (userId) uni.setStorageSync('sage_user_id', userId);
                  
-                 const email = data.email || innerData.email || this.email;
                  if (email) uni.setStorageSync('sage_user_email', email);
                  
+                 const nickname = data.nickname || innerData.nickname;
+                 if (nickname) uni.setStorageSync('sage_user_nickname', nickname);
+
                  uni.showToast({ title: 'Login Success', icon: 'success' });
                  
                  setTimeout(() => {
