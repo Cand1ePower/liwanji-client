@@ -44,31 +44,37 @@
 			</view>
 		</scroll-view>
 
-		<LogList 
-			v-if="showLogList"
-			:mode="themeMode"
-			:targetDate="targetDate"
-			:logs="currentDateLogs"
-			@edit="onEditLog"
-			@add="onAddNew"
-			@delete="onDeleteLog"
-			@cancel="onCancelLogList"
-		/>
+		<transition name="fade">
+			<LogList 
+				v-if="showLogList"
+				:mode="themeMode"
+				:targetDate="targetDate"
+				:logs="currentDateLogs"
+				@edit="onEditLog"
+				@add="onAddNew"
+				@delete="onDeleteLog"
+				@cancel="onCancelLogList"
+			/>
+		</transition>
 		
-		<Onboarding
-			v-if="showOnboarding"
-			:mode="themeMode"
-			@done="onOnboardDone"
-		/>
+		<transition name="fade">
+			<Onboarding
+				v-if="showOnboarding"
+				:mode="themeMode"
+				@done="onOnboardDone"
+			/>
+		</transition>
 		
-		<Logger 
-			v-if="showLogger"
-			:mode="themeMode"
-			:targetDate="targetDate"
-			:editLog="editingLog"
-			@save="onSaveLog"
-			@cancel="onCancelLogger"
-		/>
+		<transition name="fade">
+			<Logger 
+				v-if="showLogger"
+				:mode="themeMode"
+				:targetDate="targetDate"
+				:editLog="editingLog"
+				@save="onSaveLog"
+				@cancel="onCancelLogger"
+			/>
+		</transition>
 
 		<view class="nav-dock-container">
 			<view class="nav-dock" :class="navClass">
@@ -466,4 +472,29 @@ export default {
 .dock-fan .nav-item.active .nav-label { color: #fbbf24; }
 .dock-fan .nav-item.active .nav-indicator { background: #fbbf24; box-shadow: 0 2rpx 8rpx rgba(251, 191, 36, 0.4); }
 
+/* ================== 
+   页面切换动画 (Vue Transition) 
+   Mode: out-in ensures they don't overlap awkwardly in scroll-view
+   Speed: 0.2s for snappy feel
+   ================== */
+.tab-fade-enter-active,
+.tab-fade-leave-active {
+	transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.tab-fade-enter, .tab-fade-enter-from {
+	opacity: 0;
+	transform: translateY(10px);
+}
+.tab-fade-leave-to, .tab-fade-leave-active {
+	opacity: 0;
+	transform: translateY(-10px);
+}
+
+/* Modal Fade */
+.fade-enter-active, .fade-leave-active {
+	transition: opacity 0.2s ease;
+}
+.fade-enter, .fade-leave-to {
+	opacity: 0;
+}
 </style>

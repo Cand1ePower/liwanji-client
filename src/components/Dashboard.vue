@@ -1,7 +1,7 @@
 <template>
   <view class="dashboard-container">
     
-    <view class="calendar-card glass-panel" :class="cardClass">
+    <view class="calendar-card glass-panel stagger-1" :class="cardClass">
       <view class="deco-corner top-left"></view>
       <view class="deco-corner top-right"></view>
 
@@ -46,7 +46,7 @@
       </view>
     </view>
 
-    <view class="action-section">
+    <view class="action-section stagger-2">
       <!-- 常规操作按钮组 -->
       <view class="action-group" v-if="!isRecording">
         <view class="action-item glass-panel" :class="itemClass" @click="triggerAction">
@@ -95,7 +95,7 @@
       </view>
     </view>
 
-    <view class="footer">
+    <view class="footer stagger-3">
         <text class="version">SYSTEM STATUS: <text style="color:#10b981">ONLINE</text> // SYNCED</text>
     </view>
 

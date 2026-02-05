@@ -1,14 +1,14 @@
 <template>
   <view class="stats-container" :class="mode">
     
-    <view class="header-section">
+    <view class="header-section stagger-1">
       <view class="header-left">
         <text class="page-title">{{ mode === 'AVIATION' ? '数据遥测' : '魔力回廊' }}</text>
         <text class="page-sub eng-deco">{{ mode === 'AVIATION' ? 'FLIGHT TELEMETRY' : 'MANA ANALYSIS' }}</text>
       </view>
     </view>
 
-    <view class="summary-grid">
+    <view class="summary-grid stagger-2">
       <view class="glass-panel stat-card clickable" :class="cardClass" @click.stop="goLogs">
         <view class="deco-corner top-left"></view>
         <view class="card-inner">
@@ -43,7 +43,7 @@
       </view>
     </view>
 
-    <view class="glass-panel chart-card" :class="cardClass">
+    <view class="glass-panel chart-card stagger-3" :class="cardClass">
       <view class="panel-header">
         <view class="ph-left">
           <text class="panel-title">{{ mode === 'AVIATION' ? '战术编队分布' : '术式构成分析' }}</text>
@@ -84,7 +84,7 @@
       </view>
     </view>
 
-    <view class="glass-panel chart-card" :class="cardClass">
+    <view class="glass-panel chart-card stagger-4" :class="cardClass">
       <view class="panel-header">
         <view class="ph-left">
             <text class="panel-title">{{ mode === 'AVIATION' ? '机动性能评估' : '魔力纯度图谱' }}</text>

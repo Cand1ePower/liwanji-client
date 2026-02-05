@@ -6,7 +6,7 @@
       <view v-if="mode === 'FANTASY'" class="parchment-texture"></view>
     </view>
     
-    <view class="header-unit">
+    <view class="header-unit stagger-1">
       <view class="header-left">
         <text class="h-title">共鸣雷达</text>
         <text class="h-sub eng-deco">{{ mode === 'AVIATION' ? 'SIGNAL INTERCEPTOR SYSTEM' : 'CRYSTAL RESONANCE FIELD' }}</text>
@@ -17,7 +17,7 @@
       </view>
     </view>
 
-    <view class="hero-grid">
+    <view class="hero-grid stagger-2">
       <view class="glass-panel hero-card">
         <view class="deco-corner top-left"></view>
         <view class="hero-content">
@@ -46,7 +46,7 @@
       </view>
     </view>
 
-    <view class="glass-panel scope-monitor" v-if="stats.trend && stats.trend.length > 0">
+    <view class="glass-panel scope-monitor stagger-3" v-if="stats.trend && stats.trend.length > 0">
       <view class="monitor-header">
         <view class="title-group">
           <text class="panel-title">波动监测</text>
@@ -65,7 +65,7 @@
       </view>
     </view>
 
-    <view class="list-section">
+    <view class="list-section stagger-4">
       <view class="section-header">
         <view class="title-group">
           <text class="panel-title">捕获列表</text>

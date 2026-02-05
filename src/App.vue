@@ -57,4 +57,17 @@ export default {
         /* 既然隐藏了导航栏，就不需要底部 padding 了 */
         padding-bottom: 0 !important;
     }
+
+    /* Global Animations */
+    @keyframes slide-in-up {
+        0% { opacity: 0; transform: translateY(20px); }
+        100% { opacity: 1; transform: translateY(0); }
+    }
+    
+    /* Staggered Animation Utilities */
+    .stagger-1 { animation: slide-in-up 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: 0ms; }
+    .stagger-2 { animation: slide-in-up 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: 60ms; }
+    .stagger-3 { animation: slide-in-up 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: 120ms; }
+    .stagger-4 { animation: slide-in-up 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: 180ms; }
+    .stagger-5 { animation: slide-in-up 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: 240ms; }
 </style>

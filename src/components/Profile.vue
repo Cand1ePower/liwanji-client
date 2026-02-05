@@ -3,7 +3,7 @@
     
     <view class="header-spacer"></view>
 
-    <view class="id-card-container clickable" @click="checkAuth">
+    <view class="id-card-container clickable stagger-1" @click="checkAuth">
       <view class="glass-panel id-card" :class="cardClass">
         
         <view class="card-bg-deco"></view>
@@ -39,7 +39,7 @@
       </view>
     </view>
 
-    <view class="menu-section">
+    <view class="menu-section stagger-2">
       <text class="section-header">{{ mode === 'AVIATION' ? 'SYSTEM CONTROL' : 'REALITY ANCHOR' }}</text>
       
       <view class="glass-panel menu-group" :class="cardClass">
