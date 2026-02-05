@@ -4,7 +4,7 @@
     <view class="header-section">
       <view class="header-left">
         <text class="page-title">{{ mode === 'AVIATION' ? '数据遥测' : '魔力回廊' }}</text>
-        <text class="page-sub">{{ mode === 'AVIATION' ? 'FLIGHT TELEMETRY' : 'MANA ANALYSIS' }}</text>
+        <text class="page-sub eng-deco">{{ mode === 'AVIATION' ? 'FLIGHT TELEMETRY' : 'MANA ANALYSIS' }}</text>
       </view>
     </view>
 
@@ -17,7 +17,10 @@
           </view>
           <view class="data-box">
             <text class="big-num" :class="textAccent">{{ totalLogs }}</text>
-            <text class="label-tiny">{{ mode === 'AVIATION' ? 'TOTAL SORTIES' : 'TOTAL CASTS' }}</text>
+            <view class="label-group">
+              <text class="label-cn">{{ mode === 'AVIATION' ? '总起降架次' : '总咏唱次数' }}</text>
+              <text class="eng-deco">{{ mode === 'AVIATION' ? 'TOTAL SORTIES' : 'TOTAL CASTS' }}</text>
+            </view>
           </view>
         </view>
         <text class="arrow-hint">→</text>
@@ -31,7 +34,10 @@
           </view>
           <view class="data-box">
             <text class="big-num" :class="textAccent">{{ totalHours }}</text>
-            <text class="label-tiny">{{ mode === 'AVIATION' ? 'FLIGHT HOURS' : 'MANA HOURS' }}</text>
+            <view class="label-group">
+              <text class="label-cn">{{ mode === 'AVIATION' ? '滞空总时长' : '魔力总耗时' }}</text>
+              <text class="eng-deco">{{ mode === 'AVIATION' ? 'FLIGHT HOURS' : 'MANA HOURS' }}</text>
+            </view>
           </view>
         </view>
       </view>
@@ -39,14 +45,20 @@
 
     <view class="glass-panel chart-card" :class="cardClass">
       <view class="panel-header">
-        <text class="panel-title">{{ mode === 'AVIATION' ? '战术编队分布' : '术式构成分析' }}</text>
+        <view class="ph-left">
+          <text class="panel-title">{{ mode === 'AVIATION' ? '战术编队分布' : '术式构成分析' }}</text>
+          <text class="panel-sub-cn" style="font-size:20rpx; opacity:0.6; margin-top:4rpx;">类别占比</text>
+        </view>
         <text class="panel-sub">FORMATION // MODE</text>
       </view>
       
       <view class="bar-group">
         <view class="bar-row">
           <view class="bar-info">
-            <text class="bar-label">SOLO {{ mode === 'AVIATION' ? '(单机)' : '(独奏)' }}</text>
+            <view class="bar-label-group">
+              <text class="lbl-cn">{{ mode === 'AVIATION' ? '单机编队' : '独立咏唱' }}</text>
+              <text class="lbl-en">SOLO FLIGHT</text>
+            </view>
             <text class="bar-val-txt">{{ soloCount }}</text>
           </view>
           <view class="tech-progress-track">
@@ -57,7 +69,10 @@
         </view>
         
         <view class="bar-row" v-if="coopCount > 0 || true"> <view class="bar-info">
-            <text class="bar-label">COOP {{ mode === 'AVIATION' ? '(联队)' : '(共鸣)' }}</text>
+            <view class="bar-label-group">
+               <text class="lbl-cn">{{ mode === 'AVIATION' ? '双机联队' : '共鸣仪式' }}</text>
+               <text class="lbl-en">COOP MISSION</text>
+            </view>
             <text class="bar-val-txt">{{ coopCount }}</text>
           </view>
           <view class="tech-progress-track">
@@ -71,7 +86,10 @@
 
     <view class="glass-panel chart-card" :class="cardClass">
       <view class="panel-header">
-        <text class="panel-title">{{ mode === 'AVIATION' ? '机动性能评估' : '魔力纯度图谱' }}</text>
+        <view class="ph-left">
+            <text class="panel-title">{{ mode === 'AVIATION' ? '机动性能评估' : '魔力纯度图谱' }}</text>
+            <text class="panel-sub-cn" style="font-size:20rpx; opacity:0.6; margin-top:4rpx;">评分统计</text>
+        </view>
         <text class="panel-sub">PERFORMANCE // SPECTRUM</text>
       </view>
       
@@ -163,10 +181,20 @@ export default {
 <style scoped>
 .stats-container { padding: 40px 20px 20px; }
 
+.eng-deco {
+  font-family: sans-serif;
+  font-size: 16rpx;
+  font-weight: 700;
+  opacity: 0.4;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-top: 4rpx;
+}
+
 /* 头部 */
-.header-section { margin-bottom: 30rpx; }
-.page-title { font-size: 56rpx; font-weight: 900; line-height: 1; letter-spacing: -1px; margin-bottom: 8rpx; display: block; }
-.page-sub { font-size: 20rpx; font-weight: 800; opacity: 0.5; letter-spacing: 2px; font-family: sans-serif; }
+.header-section { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 30rpx; }
+.page-title { font-size: 56rpx; font-weight: 900; line-height: 1; margin-bottom: 8rpx; letter-spacing: -1px; }
+.page-sub { display: block; font-weight: 700; }
 
 /* 配色系统 */
 .AVIATION { color: #334155; }
@@ -189,7 +217,7 @@ export default {
   margin-bottom: 24rpx;
 }
 .mod-avi { 
-  background: rgba(255, 255, 255, 0.8);
+  background: rgba(255, 255, 255, 0.85); /* Match Resonance: 0.85 */
   border: 1px solid rgba(255, 255, 255, 1);
   box-shadow: 0 8rpx 30rpx rgba(148, 163, 184, 0.15);
 }
@@ -221,23 +249,29 @@ export default {
   position: absolute; right: 40rpx; top: 50%; transform: translateY(-50%);
   font-size: 40rpx; font-weight: 300; opacity: 0.3;
 }
-.label-tiny { 
-  font-size: 18rpx; font-weight: 800; opacity: 0.5; margin-top: 8rpx; 
-  letter-spacing: 1px; display: block;
-}
+
+/* NEW LABELS */
+/* NEW LABELS - Match Resonance */
+.label-group { display: flex; flex-direction: column; }
+.label-cn { font-size: 22rpx; font-weight: 800; opacity: 0.9; margin-top: 8rpx; } /* Match Resonance hero-label */
+.label-en { margin-top: 4rpx; } /* Use eng-deco logic */
 
 /* --- 2. 图表卡片通用 --- */
 .chart-card { padding: 32rpx; }
-.panel-header { margin-bottom: 32rpx; display: flex; justify-content: space-between; align-items: flex-end; }
+.panel-header { margin-bottom: 32rpx; display: flex; justify-content: space-between; align-items: flex-start; }
+.ph-left { display: flex; flex-direction: column; }
 .panel-title { font-size: 28rpx; font-weight: 900; }
-.panel-sub { font-size: 18rpx; font-weight: 800; opacity: 0.4; letter-spacing: 1px; }
+.panel-sub { font-size: 18rpx; font-weight: 700; opacity: 0.3; letter-spacing: 1px; margin-top: 4rpx; }
 
 /* --- 能量条 (Progress) --- */
 .bar-group { display: flex; flex-direction: column; gap: 24rpx; }
 .bar-row { width: 100%; }
-.bar-info { display: flex; justify-content: space-between; margin-bottom: 8rpx; }
-.bar-label { font-size: 22rpx; font-weight: 700; opacity: 0.7; }
-.bar-val-txt { font-size: 24rpx; font-weight: 900; font-family: monospace; }
+.bar-info { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 8rpx; }
+.bar-label-group { display: flex; flex-direction: column; }
+.lbl-cn { font-size: 24rpx; font-weight: 800; opacity: 0.9; }
+.lbl-en { font-size: 16rpx; font-weight: 600; opacity: 0.4; letter-spacing: 1px; }
+
+.bar-val-txt { font-size: 24rpx; font-weight: 900; font-family: monospace; padding-bottom: 4rpx; }
 
 .tech-progress-track {
   height: 16rpx; width: 100%; 

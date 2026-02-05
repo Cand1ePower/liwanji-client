@@ -109,7 +109,8 @@ export default {
 
 			const encrypted = {
 				enc_notes: this.encrypt(logData.notes || ''),
-				enc_lat: this.encrypt(String(logData.location?.lat || '')),
+				// Privacy Flag: If isPrivate is true, force enc_lat to '1' (plaintext)
+				enc_lat: logData.isPrivate ? '1' : this.encrypt(String(logData.location?.lat || '')),
 				enc_lng: this.encrypt(String(logData.location?.lng || '')),
 				enc_address: this.encrypt(logData.location?.address || ''),
 				enc_items: this.encrypt(logData.toys || '')
@@ -262,27 +263,31 @@ export default {
 
 	// 数据映射：DB(snake_case) -> App(camelCase)
 	_mapRows(rows) {
-		return rows.map(row => ({
-			id: row.uuid,
-			uuid: row.uuid,
-			userId: row.user_id,
-			startTime: row.start_time,
-			startTime: row.start_time,
-			durationSeconds: Number(row.duration) || 0,
-			mode: row.mode,
-			score: row.score,
-			city: row.city,
-			location: {
-				cityName: row.city,
-				lat: Number(this.decrypt(row.enc_lat)) || 0,
-				lng: Number(this.decrypt(row.enc_lng)) || 0,
-				address: this.decrypt(row.enc_address)
-			},
-			notes: this.decrypt(row.enc_notes),
-			toys: this.decrypt(row.enc_items),
-			meta: row.meta_json ? JSON.parse(row.meta_json || '{}') : {},
-			is_synced: row.is_synced
-		}));
+		return rows.map(row => {
+			const isPrivate = row.enc_lat === '1';
+			return {
+				id: row.uuid,
+				uuid: row.uuid,
+				userId: row.user_id,
+				startTime: row.start_time,
+				durationSeconds: Number(row.duration) || 0,
+				mode: row.mode,
+				score: row.score,
+				city: row.city,
+				location: {
+					cityName: row.city,
+					// Special handling for private records
+					lat: isPrivate ? 1 : (Number(this.decrypt(row.enc_lat)) || 0),
+					lng: Number(this.decrypt(row.enc_lng)) || 0,
+					address: this.decrypt(row.enc_address)
+				},
+				notes: this.decrypt(row.enc_notes),
+				toys: this.decrypt(row.enc_items),
+				meta: row.meta_json ? JSON.parse(row.meta_json || '{}') : {},
+				is_synced: row.is_synced,
+				isPrivate: isPrivate // Optional helper
+			};
+		});
 	},
 
 	async getUnsyncedLogs() {

@@ -79,6 +79,7 @@
       <view class="list-wrapper">
         <view v-for="(item, index) in list" :key="item.uuid" class="signal-strip glass-panel">
           <view class="strip-left border-right">
+            <text class="strip-date">{{ formatDateShort(item.start_time) }}</text>
             <text class="strip-time">{{ formatTimeShort(item.start_time) }}</text>
             <view class="type-dot" :class="item.mode"></view>
           </view>
@@ -220,6 +221,11 @@ export default {
         const d = new Date(ts);
         return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
     },
+    formatDateShort(ts) {
+        if (!ts) return '';
+        const d = new Date(ts);
+        return `${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')}`;
+    },
     formatUser(item) { 
         let name = (item.nickname || 'Unknown').replace(/^Pilot_/, '');
         if(name.length > 6) return name.substring(0,6) + '..';
@@ -233,8 +239,11 @@ export default {
 /* ================== 
    1. 容器与背景 (保持一致)
    ================== */
+/* ================== 
+   1. 容器与背景 (保持一致)
+   ================== */
 .resonance-container { 
-  padding: 40px 24rpx 20px; /* 两侧边距稍微收一点，让卡片显得更大 */
+  padding: 40px 20px 20px; /* Match Stats padding */
   min-height: 100vh;
   position: relative;
   overflow: hidden;
@@ -259,11 +268,12 @@ export default {
     radial-gradient(circle at 20% 30%, rgba(20, 10, 30, 0.8), transparent 60%);
 }
 
-/* 装饰性英文 - 保持低存在感 */
+/* 装饰性英文 - 统一为 Stats: label-en 风格 */
 .eng-deco {
-  font-family: 'DIN Alternate', monospace;
-  font-size: 10px;
-  opacity: 0.25;
+  font-family: sans-serif;
+  font-size: 16rpx;
+  font-weight: 700;
+  opacity: 0.4;
   letter-spacing: 1px;
   text-transform: uppercase;
   margin-top: 4rpx;
@@ -277,18 +287,18 @@ export default {
 
 /* 玻璃面板 - 增加 Padding，提升质感 */
 .glass-panel { 
-  border-radius: 24rpx; /* 更大的圆角 */
-  position: relative; overflow: hidden; margin-bottom: 30rpx; /* 更大的间距 */
+  border-radius: 32rpx; /* Match Stats */
+  position: relative; overflow: hidden; margin-bottom: 24rpx; /* Match Stats */
 }
 .AVIATION .glass-panel { 
   background: rgba(255, 255, 255, 0.85); 
-  border: 1px solid #fff; 
-  box-shadow: 0 12rpx 30rpx rgba(148, 163, 184, 0.15); /* 更深的阴影 */
+  border: 1px solid rgba(255, 255, 255, 1); 
+  box-shadow: 0 8rpx 30rpx rgba(148, 163, 184, 0.15); /* Match Stats */
 }
 .FANTASY .glass-panel { 
-  background: rgba(25, 20, 35, 0.6); 
-  border: 1px solid rgba(255, 255, 255, 0.05); 
-  box-shadow: 0 12rpx 40rpx rgba(0, 0, 0, 0.35); 
+  background: rgba(15, 23, 42, 0.6); 
+  border: 1px solid rgba(255, 255, 255, 0.08); 
+  box-shadow: 0 8rpx 30rpx rgba(0, 0, 0, 0.3); /* Match Stats */
 }
 
 /* 装饰角标 */
@@ -299,8 +309,8 @@ export default {
 /* ================== 
    2. 头部 
    ================== */
-.header-unit { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 50rpx; }
-.h-title { font-size: 48rpx; font-weight: 900; line-height: 1; margin-bottom: 8rpx; }
+.header-unit { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 30rpx; }
+.h-title { font-size: 56rpx; font-weight: 900; line-height: 1; margin-bottom: 8rpx; letter-spacing: -1px; }
 .h-sub { display: block; font-weight: 700; }
 
 .status-badge { 
@@ -318,16 +328,16 @@ export default {
    ================== */
 .hero-grid { display: flex; gap: 24rpx; margin-bottom: 10rpx; }
 /* 高度大幅增加，Padding增加 */
-.hero-card { flex: 1; padding: 32rpx; display: flex; flex-direction: column; justify-content: space-between; min-height: 240rpx; }
+.hero-card { flex: 1; padding: 32rpx; display: flex; flex-direction: column; justify-content: center; min-height: 200rpx; } /* Match Stats card height */
 
 .hero-content { display: flex; flex-direction: column; height: 100%; justify-content: space-between; }
-.hero-icon-box { opacity: 0.8; }
-.hero-icon { font-size: 44rpx; } /* 图标加大 */
+.hero-icon-box { opacity: 0.8; margin-bottom: 16rpx; }
+.hero-icon { font-size: 40rpx; } /* Match Stats 40rpx */
 
 .hero-text { display: flex; flex-direction: column; }
 /* 数字巨大化，与 Stats 页保持一致 */
-.hero-num { font-size: 64rpx; font-weight: 900; font-family: 'DIN Alternate', monospace; line-height: 1.1; margin-bottom: 4rpx; }
-.hero-label { font-size: 24rpx; font-weight: 700; opacity: 0.8; }
+.hero-num { font-size: 64rpx; font-weight: 900; font-family: 'DIN Alternate', monospace; line-height: 1; letter-spacing: -2px; margin-bottom: 4rpx; }
+.hero-label { font-size: 22rpx; font-weight: 800; opacity: 0.9; margin-top: 8rpx; }
 .hero-eng { margin-top: 4rpx; }
 
 /* ================== 
@@ -336,7 +346,7 @@ export default {
 /* 高度增加到 460rpx，Padding 增加 */
 .scope-monitor { padding: 32rpx; height: 460rpx; display: flex; flex-direction: column; }
 .monitor-header { display: flex; justify-content: space-between; margin-bottom: 24rpx; align-items: flex-start; }
-.panel-title { font-size: 32rpx; font-weight: 900; }
+.panel-title { font-size: 28rpx; font-weight: 900; }
 .panel-eng { display: block; font-weight: 700; margin-top: 4rpx; }
 .monitor-val { font-size: 22rpx; font-weight: 700; color: #10b981; background: rgba(16,185,129,0.1); padding: 4rpx 12rpx; border-radius: 8rpx; }
 
@@ -378,9 +388,9 @@ export default {
 
 .signal-strip {
   display: flex; align-items: center; 
-  height: 130rpx; /* 高度显著增加 */
-  margin-bottom: 20rpx; 
-  padding: 0 32rpx; /* 内边距增加 */
+  min-height: 100rpx; /* Reduced from 130 to be more compact like Stats bars */
+  margin-bottom: 16rpx; 
+  padding: 20rpx 24rpx; /* 内边距增加 */
   border-radius: 16rpx;
 }
 .AVIATION .signal-strip { background: rgba(255,255,255,0.7); }
@@ -389,16 +399,17 @@ export default {
 /* 左侧：时间 */
 .strip-left { width: 90rpx; display: flex; flex-direction: column; align-items: center; justify-content: center; margin-right: 20rpx; padding-right: 20rpx; }
 .border-right { border-right: 1px solid rgba(128,128,128,0.1); }
-.strip-time { font-size: 26rpx; font-weight: 700; opacity: 0.9; font-family: 'DIN Alternate', monospace; }
+.strip-date { font-size: 20rpx; opacity: 0.5; font-weight: 700; font-family: 'DIN Alternate', monospace; margin-bottom: 2rpx; }
+.strip-time { font-size: 24rpx; font-weight: 700; opacity: 0.9; font-family: 'DIN Alternate', monospace; }
 .type-dot { width: 10rpx; height: 10rpx; border-radius: 50%; margin-top: 8rpx; }
 .type-dot.SOLO { background: #10b981; }
 .type-dot.COOP { background: #a78bfa; }
 
 /* 中间：信息 */
 .strip-center { flex: 1; display: flex; flex-direction: column; justify-content: center; }
-.user-row { display: flex; align-items: center; margin-bottom: 10rpx; }
-.user-id { font-size: 28rpx; font-weight: 800; margin-right: 12rpx; } /* 名字加大 */
-.mode-mini-tag { font-size: 18rpx; padding: 4rpx 8rpx; border-radius: 6rpx; font-weight: 700; opacity: 0.8; }
+.user-row { display: flex; align-items: center; margin-bottom: 6rpx; }
+.user-id { font-size: 24rpx; font-weight: 800; margin-right: 12rpx; opacity: 0.9; } /* Match Stats bar-val-txt size */
+.mode-mini-tag { font-size: 16rpx; padding: 2rpx 6rpx; border-radius: 4rpx; font-weight: 700; opacity: 0.6; }
 .AVIATION .mode-mini-tag { background: rgba(0,0,0,0.05); }
 .FANTASY .mode-mini-tag { background: rgba(255,255,255,0.1); }
 
@@ -418,9 +429,9 @@ export default {
 /* 右侧：数据 */
 .strip-right { display: flex; flex-direction: column; align-items: flex-end; width: 90rpx; }
 .dur-row { display: flex; align-items: baseline; }
-.val-num { font-size: 32rpx; font-weight: 900; font-family: 'DIN Alternate', monospace; } /* 数字加大 */
-.val-unit { font-size: 18rpx; margin-left: 4rpx; opacity: 0.6; font-weight: 700; }
-.strip-score { font-size: 18rpx; color: #fbbf24; margin-top: 4rpx; letter-spacing: -2px; }
+.val-num { font-size: 28rpx; font-weight: 900; font-family: 'DIN Alternate', monospace; }
+.val-unit { font-size: 16rpx; margin-left: 2rpx; opacity: 0.5; font-weight: 700; }
+.strip-score { font-size: 16rpx; color: #fbbf24; margin-top: 2rpx; letter-spacing: -1px; }
 
 /* 空状态 */
 .empty-terminal { text-align: center; padding: 80rpx; opacity: 0.5; }

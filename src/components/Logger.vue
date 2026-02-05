@@ -101,6 +101,18 @@
 							</view>
 						</view>
 
+						<!-- Private Toggle -->
+						<view class="privacy-row" @tap.stop="togglePrivate">
+							<!-- DEBUG: Explicit binding -->
+							<view 
+								class="privacy-check" 
+								:class="[mode, isPrivateLog ? 'checked' : '']"
+							>
+								<text v-if="isPrivateLog">✓</text>
+							</view>
+							<text class="privacy-label">加密归档 (PRIVATE LOG) [{{ isPrivateLog ? 'ON' : 'OFF' }}]</text>
+						</view>
+
 						<view class="card glass-panel input-panel" :class="cardBg">
 							<text class="label">黑匣子数据 (LOGS)</text>
 							<textarea 
@@ -148,7 +160,8 @@ export default {
 			duration: 30, flightMode: 'SOLO', score: 4, notes: '', 
 			location: {}, 
 			selectedTime: '00:00',
-			startY: 0, moveY: 0
+			startY: 0, moveY: 0,
+			isPrivateLog: false
 		};
 	},
 	computed: {
@@ -162,6 +175,7 @@ export default {
 		}
 	},
 	mounted() {
+		console.log('DEBUG: Logger Mounted');
 		this.initTime();
 		// 延迟触发动画，确保渲染流畅
 		setTimeout(() => { this.isVisible = true; }, 50);
@@ -171,18 +185,48 @@ export default {
 		editLog: {
 			immediate: true,
 			handler(log) {
+				console.log('DEBUG: Watcher editLog fired', log ? 'Obj' : 'Null', 'Cached:', this.cachedUuid);
 				if(log) {
+					// 持续更新动态数据 (如时长)
 					this.duration = Math.floor((log.durationSeconds || 1800) / 60);
-					this.flightMode = log.mode || 'SOLO';
-					this.score = log.score || 4;
-					this.notes = log.notes || '';
-					this.location = log.location || {};
+					
 					const endTime = new Date((log.startTime || Date.now()) + (log.durationSeconds || 0) * 1000);
 					const h = endTime.getHours().toString().padStart(2, '0');
 					const m = endTime.getMinutes().toString().padStart(2, '0');
 					this.selectedTime = `${h}:${m}`;
+
+					// 仅在切换不同日志时重置编辑状态 (防止 timer 更新覆盖用户输入)
+					const logId = log.uuid || log.id;
+					console.log('DEBUG: LogId comp:', logId, 'vs', this.cachedUuid);
+					
+					if(logId !== this.cachedUuid) {
+						console.log('DEBUG: New Log detected - Resetting/Init');
+						this.cachedUuid = logId;
+						
+						this.flightMode = log.mode || 'SOLO';
+						this.score = log.score || 4;
+						this.notes = log.notes || '';
+						
+						// 复制 location，防止直接引用
+						this.location = log.location ? JSON.parse(JSON.stringify(log.location)) : {};
+						
+						// Check privacy (Init only)
+						// 优先使用显式的 isPrivate 字段 (由 db.js _mapRows 提供)，其次检查 lat===1 标记
+						this.isPrivateLog = (log.isPrivate === true) || (this.location.lat === 1);
+						console.log('DEBUG: Init isPrivateLog =', this.isPrivateLog);
+					} else {
+						console.log('DEBUG: Skipping init (Same Log)');
+					}
 				} else {
-					this.resetForm();
+					// 只有在从未初始化过（undefined）或之前是编辑状态（cachedUuid!=null）时才重置
+					// 避免 watcher 重复触发导致的表单重置
+					if(this.cachedUuid !== null) {
+						console.log('DEBUG: Null log reset');
+						this.resetForm();
+						this.cachedUuid = null;
+					} else {
+						console.log('DEBUG: Null log ignored (Already null)');
+					}
 				}
 			}
 		}
@@ -193,9 +237,12 @@ export default {
 			this.selectedTime = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
 		},
 		resetForm() {
+			console.log('DEBUG: resetForm called');
 			this.duration = 20; this.flightMode = 'SOLO'; this.score = 4;
 			this.notes = ''; this.location = {}; 
 			this.initTime();
+			this.isPrivateLog = false;
+			this.cachedUuid = null;
 		},
 		getScoreTitle(s) {
 			// 更加“硬核”的评价术语
@@ -205,6 +252,21 @@ export default {
 		onDurationChange(e) { this.duration = e.detail.value; },
 		onTimeChange(e) { this.selectedTime = e.detail.value; },
 		setMode(m) { this.flightMode = m; },
+		togglePrivate() { 
+			const now = Date.now();
+			if (this.lastToggleTime && (now - this.lastToggleTime < 500)) {
+				console.log('DEBUG: Toggle Debounced');
+				return;
+			}
+			this.lastToggleTime = now;
+			
+			this.isPrivateLog = !this.isPrivateLog; 
+			// Safety check: force boolean
+			if(typeof this.isPrivateLog !== 'boolean') this.isPrivateLog = !!this.isPrivateLog;
+			
+			uni.vibrateShort();
+			console.log('DEBUG: togglePrivate clicked, new val:', this.isPrivateLog);
+		},
 		
 		save() {
 			const base = new Date(this.targetDate || new Date());
@@ -245,7 +307,8 @@ export default {
 				score: this.score,
 				location: this.location, // 保留数据结构，虽UI隐藏
 				notes: this.notes,
-				toys: ''
+				toys: '',
+				isPrivate: this.isPrivateLog // Pass flag to DB
 			};
 			
 			if(!safeId) {
@@ -416,6 +479,25 @@ export default {
 .capsule-btn.active { opacity: 1; background: #fff; box-shadow: 0 4rpx 12rpx rgba(0,0,0,0.08); transform: translateY(-1px); }
 .mod-fan .capsule-btn.active { background: rgba(255,255,255,0.1); color: #fbbf24; }
 .capsule-txt { font-size: 24rpx; font-weight: 800; letter-spacing: 1px; }
+
+/* --- 隐私选项 --- */
+.privacy-row { 
+	display: flex; align-items: center; margin-bottom: 24rpx; padding: 10rpx; 
+	opacity: 0.8; transition: opacity 0.2s;
+}
+.privacy-row:active { opacity: 1; transform: scale(0.98); }
+
+.privacy-check { 
+	width: 36rpx; height: 36rpx; border-radius: 8rpx; border: 2px solid currentColor; 
+	margin-right: 12rpx; display: flex; align-items: center; justify-content: center;
+	font-size: 24rpx; transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+.privacy-check.AVIATION { border-color: #334155; color: #334155; }
+.privacy-check.FANTASY { border-color: #cbd5e1; color: #cbd5e1; }
+
+.privacy-check.checked { background: #334155; color: #fff; transform: scale(1.1); border-color: transparent; }
+.FANTASY .privacy-check.checked { background: #cbd5e1; color: #0f172a; }
+.privacy-label { font-size: 22rpx; font-weight: 800; letter-spacing: 1px; }
 
 /* --- 输入框 --- */
 .input-panel { padding-bottom: 10rpx; }
