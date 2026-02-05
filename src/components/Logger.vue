@@ -215,19 +215,44 @@ export default {
 			
 			// 计算秒数
 			let durationSeconds = (Number(this.duration) || 30) * 60;
-			const safeId = this.editLog ? this.editLog.id : generateUUID();
+			
+			// FIXED: Explicitly handle UUID generation
+			let safeId = null;
+			if (this.editLog && this.editLog.id) {
+				safeId = this.editLog.id;
+			} else {
+				safeId = generateUUID();
+			}
+			console.log('DEBUG: Final safeId=', safeId);
+
+			// Real-time mode: Use exact values
+			let finalStartTime, finalDuration;
+			if (this.editLog && this.editLog.isRealTime) {
+				finalStartTime = this.editLog.startTime;
+				finalDuration = this.editLog.durationSeconds;
+			} else {
+				// Manual mode: Calculate from EndTime - Duration
+				finalDuration = (Number(this.duration) || 30) * 60;
+				finalStartTime = base.getTime() - finalDuration * 1000;
+			}
 
 			const log = {
 				id: safeId,
-				// 倒推开始时间
-				startTime: base.getTime() - durationSeconds * 1000, 
-				durationSeconds: durationSeconds,
+				uuid: safeId, // Explicitly set both id and uuid to be safe
+				startTime: finalStartTime, 
+				durationSeconds: finalDuration,
 				mode: this.flightMode,
 				score: this.score,
 				location: this.location, // 保留数据结构，虽UI隐藏
 				notes: this.notes,
 				toys: ''
 			};
+			
+			if(!safeId) {
+				uni.showToast({ title: 'Error: UUID Gen Failed', icon: 'none' });
+				return;
+			}
+			
 			this.$emit('save', log);
 		},
 

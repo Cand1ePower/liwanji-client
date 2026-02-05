@@ -237,6 +237,17 @@ export default {
 
     // --- Recording Logic ---
     startRecording() {
+        // Count today's logs
+        const now = new Date();
+        const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+        const todayEnd = todayStart + 86400000;
+        
+        const todayCount = this.logDates.filter(ts => ts >= todayStart && ts < todayEnd).length;
+        if (todayCount >= 10) {
+             uni.showToast({ title: '已达上限，记录失败', icon: 'none' });
+             return;
+        }
+
         this.isRecording = true;
         this.recordStartTime = Date.now();
         this.recordDurationDisplay = '00:00';

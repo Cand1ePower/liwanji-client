@@ -1,6 +1,6 @@
 // const BASE_URL = 'http://127.0.0.1:8080/api';
-// const BASE_URL = 'http://192.168.0.112:8080/api';
-const BASE_URL = 'http://101.43.140.191:8080/api';
+const BASE_URL = 'http://192.168.0.112:8080/api';
+// const BASE_URL = 'http://101.43.140.191:8080/api';
 
 export function request(options = {}) {
 	return new Promise((resolve, reject) => {

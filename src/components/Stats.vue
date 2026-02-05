@@ -20,6 +20,7 @@
             <text class="label-tiny">{{ mode === 'AVIATION' ? 'TOTAL SORTIES' : 'TOTAL CASTS' }}</text>
           </view>
         </view>
+        <text class="arrow-hint">→</text>
       </view>
       
       <view class="glass-panel stat-card" :class="cardClass">
@@ -215,6 +216,10 @@ export default {
 .big-num { 
   font-size: 64rpx; font-weight: 900; line-height: 1; 
   font-family: 'DIN Alternate', monospace; letter-spacing: -2px;
+}
+.arrow-hint {
+  position: absolute; right: 40rpx; top: 50%; transform: translateY(-50%);
+  font-size: 40rpx; font-weight: 300; opacity: 0.3;
 }
 .label-tiny { 
   font-size: 18rpx; font-weight: 800; opacity: 0.5; margin-top: 8rpx; 

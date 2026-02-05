@@ -233,7 +233,7 @@ export default {
 				this.currentDateLogs = logs;
 				
 				if(logs.length >= 3) {
-					uni.showToast({ title: 'DAILY CAP REACHED', icon: 'none' });
+					uni.showToast({ title: '已达上限，记录失败', icon: 'none' });
 					return;
 				}
 				
@@ -265,7 +265,7 @@ export default {
 		},
 		onAddNew() {
 			if(this.currentDateLogs.length >= 3) {
-				uni.showToast({ title: 'DAILY CAP REACHED', icon: 'none' });
+				uni.showToast({ title: '已达上限，记录失败', icon: 'none' });
 				return;
 			}
 			this.editingLog = null;
@@ -291,21 +291,33 @@ export default {
 			try {
 				const todayEnd = new Date();
 				todayEnd.setHours(23,59,59,999);
-				if(logData.startTime > todayEnd.getTime()) return;
+				
+				console.log('DEBUG: onSaveLog start', logData.startTime, todayEnd.getTime());
+
+				if(logData.startTime > todayEnd.getTime()) {
+					uni.showToast({ title: 'FUTURE DATE ERROR', icon: 'none' });
+					console.warn('DEBUG: Future date rejected');
+					return;
+				}
 
 				if(this.editingLog && this.editingLog.id) {
 					await DB.deleteLog(this.editingLog.id);
 					logData.id = this.editingLog.id;
 				} else {
 					const existingLogs = await DB.getLogsByDate(logData.startTime);
-					if(existingLogs.length >= 3) return;
+					// Debug log count
+					console.log('DEBUG: existing logs count', existingLogs.length);
+					if(existingLogs.length >= 6) {
+						uni.showToast({ title: '已达上限，记录失败', icon: 'none' });
+						return;
+					}
 				}
 
 				await DB.saveLog(logData);
 				saved = true;
 				uni.showToast({ title: 'SAVED', icon: 'none' });
 				await this.refreshAllData();
-			} catch(e) { console.error(e); }
+			} catch(e) { console.error('onSaveLog Error:', e); }
 			
 			this.showLogger = false;
 			this.showLogList = false;
