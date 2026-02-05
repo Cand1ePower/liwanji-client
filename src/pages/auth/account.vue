@@ -6,6 +6,11 @@
       <view v-if="themeMode === 'FANTASY'" class="parchment-texture"></view>
     </view>
 
+    <!-- Back Button -->
+    <view class="nav-back-minimal" @click="goBack" :class="themeMode === 'AVIATION' ? 'avi-min' : 'fan-min'">
+      <text class="back-icon">&lt;</text>
+    </view>
+
     <view class="header-section">
       <view class="glass-panel id-header" :class="cardClass">
         <view class="deco-corner top-left"></view>
@@ -146,6 +151,9 @@ export default {
     this.refreshData();
   },
   methods: {
+    goBack() {
+      uni.navigateBack();
+    },
     refreshData() {
         this.userId = uni.getStorageSync('sage_user_id') || 'Unknown';
         this.email = uni.getStorageSync('sage_user_email') || '';
@@ -250,6 +258,17 @@ export default {
   min-height: 100vh; 
   position: relative; overflow: hidden; 
 }
+
+/* Back Button */
+.nav-back-minimal {
+  position: absolute; top: 50px; left: 20px; z-index: 100;
+  width: 40px; height: 40px;
+  display: flex; align-items: center; justify-content: center;
+}
+.nav-back-minimal:active { opacity: 0.7; transform: scale(0.9); }
+.back-icon { font-size: 40px; font-weight: 300; line-height: 1; font-family: monospace; }
+.avi-min { color: #334155; }
+.fan-min { color: #e2e8f0; }
 
 /* 背景 (复用) */
 .bg-layer { position: absolute; inset: 0; z-index: -1; pointer-events: none; }

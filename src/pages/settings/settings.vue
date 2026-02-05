@@ -8,7 +8,12 @@
 
     <view class="header-unit">
       <view class="header-left">
-        <text class="h-title">{{ themeMode === 'AVIATION' ? '系统设置' : '法则重构' }}</text>
+        <view class="h-row">
+            <view class="nav-back-inline" @click="goBack">
+                <text class="back-txt">&lt;</text>
+            </view>
+            <text class="h-title">{{ themeMode === 'AVIATION' ? '系统设置' : '法则重构' }}</text>
+        </view>
         <text class="h-sub eng-deco">{{ themeMode === 'AVIATION' ? 'SYSTEM CONFIGURATION' : 'WORLD LAWS REWRITE' }}</text>
       </view>
     </view>
@@ -113,6 +118,9 @@ export default {
     cardClass() { return this.themeMode === 'AVIATION' ? 'mod-avi' : 'mod-fan'; }
   },
   methods: {
+    goBack() {
+      uni.navigateBack();
+    },
     setTheme(mode) {
       this.themeMode = mode;
       uni.setStorageSync('theme_mode', mode);
@@ -218,6 +226,12 @@ export default {
    ================== */
 .header-unit { margin-bottom: 50rpx; }
 .h-title { font-size: 48rpx; font-weight: 900; line-height: 1; margin-bottom: 8rpx; }
+.h-row { display: flex; align-items: center; margin-bottom: 8rpx; }
+.nav-back-inline {
+  margin-right: 20rpx; padding: 10rpx;
+  display: flex; align-items: center; justify-content: center;
+}
+.back-txt { font-size: 40rpx; font-weight: 300; line-height: 1; opacity: 0.8; font-family: monospace; }
 .h-sub { display: block; font-weight: 700; }
 
 /* ================== 

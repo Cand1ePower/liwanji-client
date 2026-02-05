@@ -1,5 +1,9 @@
 <template>
   <view class="auth-container">
+    <!-- Back Button -->
+    <view class="nav-back-minimal" @click="goBack">
+      <text class="back-icon">&lt;</text>
+    </view>
     <view class="auth-card">
       <view class="title-area">
         <text class="title">{{ isLogin ? '欢迎回来' : '加入舰队' }}</text>
@@ -72,6 +76,14 @@ export default {
       // Usually only needed when switching to register
   },
   methods: {
+    goBack() {
+      const pages = getCurrentPages();
+      if (pages.length > 1) {
+        uni.navigateBack();
+      } else {
+        uni.reLaunch({ url: '/pages/index/index' });
+      }
+    },
     toggleMode() {
       this.isLogin = !this.isLogin;
       this.password = '';
@@ -413,4 +425,12 @@ export default {
     font-weight: 500;
   }
 }
+
+.nav-back-minimal {
+  position: absolute; top: 50px; left: 20px; z-index: 100;
+  width: 40px; height: 40px;
+  display: flex; align-items: center; justify-content: center;
+}
+.nav-back-minimal:active { opacity: 0.7; transform: scale(0.9); }
+.back-icon { font-size: 40px; font-weight: 300; line-height: 1; font-family: monospace; color: #333; }
 </style>

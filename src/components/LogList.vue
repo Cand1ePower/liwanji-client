@@ -200,9 +200,10 @@ export default {
 	display: flex; 
 	align-items: flex-end; 
 	transition: background 0.3s ease;
+	pointer-events: none;
 }
-.mask-visible { background: rgba(0,0,0,0.4); }
-.mask-closing { background: rgba(0,0,0,0); }
+.mask-visible { background: rgba(0,0,0,0.4); pointer-events: auto; }
+.mask-closing { background: rgba(0,0,0,0); pointer-events: none; }
 
 .modal { 
 	width: 100%; 
