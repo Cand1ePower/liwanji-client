@@ -22,9 +22,9 @@
         </view>
         
         <view class="identity-info">
-          <text class="user-nickname">{{ nickname }}</text>
-          <text class="user-uid eng-deco">UID: {{ userId }}</text>
-          <text class="user-email">{{ email || 'NO EMAIL LINKED' }}</text>
+          <text class="user-nickname">{{ isDataReady ? nickname : '加载中...' }}</text>
+          <text class="user-uid eng-deco">UID: {{ isDataReady ? userId : '---' }}</text>
+          <text class="user-email">{{ isDataReady ? (email || 'NO EMAIL LINKED') : '---' }}</text>
         </view>
         
         <view class="status-tag">
@@ -126,7 +126,7 @@ import request from '@/common/request.js';
 export default {
   data() {
     return {
-      themeMode: 'AVIATION', // 默认为航空，会在onShow读取
+      themeMode: 'AVIATION',
       userId: '',
       email: '',
       nickname: '',
@@ -136,7 +136,8 @@ export default {
       genderOptions: ['男', '女', '其他', '保密'],
       mbtiOptions: ['INTJ', 'INTP', 'ENTJ', 'ENTP', 'INFJ', 'INFP', 'ENFJ', 'ENFP', 'ISTJ', 'ISFJ', 'ESTJ', 'ESFJ', 'ISTP', 'ISFP', 'ESTP', 'ESFP'],
       genderIndex: -1,
-      mbtiIndex: -1
+      mbtiIndex: -1,
+      isDataReady: false  // 数据加载完成标志
     };
   },
   computed: {
@@ -146,9 +147,15 @@ export default {
     bgAccent() { return this.themeMode === 'AVIATION' ? 'bg-blue' : 'bg-gold'; }
   },
   onShow() {
-    // 读取主题
+    // 仅更新主题，不加载数据
     this.themeMode = uni.getStorageSync('theme_mode') || 'AVIATION';
-    this.refreshData();
+  },
+  onReady() {
+    // 页面渲染完成后再加载数据，确保动画流畅
+    setTimeout(() => {
+      this.refreshData();
+      this.isDataReady = true;
+    }, 100);
   },
   methods: {
     goBack() {

@@ -22,6 +22,12 @@
 				}
 			},
 			{
+				"path": "pages/auth/reset-password",
+				"style": {
+					"navigationStyle": "custom"
+				}
+			},
+			{
 				"path": "pages/auth/account",
 				"style": {
 					"navigationStyle": "custom"

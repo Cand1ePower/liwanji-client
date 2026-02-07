@@ -79,44 +79,88 @@ export async function checkUpdate(silence = false) {
  * @param {string} url 下载地址
  */
 function startDownload(url) {
-	uni.showLoading({
-		title: '正在下载...',
-		mask: true
-	});
+	let lastProgressTime = Date.now();
+	let lastDownloadedSize = 0;
+
+	// 触发下载开始事件
+	uni.$emit('download-start');
 
 	const dtask = uni.downloadFile({
 		url: url,
 		success: (downloadResult) => {
 			if (downloadResult.statusCode === 200) {
-				plus.runtime.install(downloadResult.tempFilePath, {
-					force: false
-				}, () => {
-					uni.hideLoading();
-					// 安装成功，重启应用
-					plus.runtime.restart();
-				}, (e) => {
-					uni.hideLoading();
-					uni.showToast({
-						title: '安装失败: ' + JSON.stringify(e),
-						icon: 'none'
-					});
+				// 触发下载完成事件
+				uni.$emit('download-complete');
+
+				uni.showModal({
+					title: '下载完成',
+					content: '准备安装更新',
+					showCancel: false,
+					success: () => {
+						plus.runtime.install(downloadResult.tempFilePath, {
+							force: false
+						}, () => {
+							// 安装成功，重启应用
+							plus.runtime.restart();
+						}, (e) => {
+							uni.showToast({
+								title: '安装失败: ' + JSON.stringify(e),
+								icon: 'none',
+								duration: 3000
+							});
+						});
+					}
+				});
+			} else {
+				uni.$emit('download-error');
+				uni.showToast({
+					title: `下载失败: HTTP ${downloadResult.statusCode}`,
+					icon: 'none',
+					duration: 2000
 				});
 			}
 		},
 		fail: (err) => {
-			uni.hideLoading();
+			uni.$emit('download-error');
+			console.error('[Updater] Download failed:', err);
 			uni.showToast({
-				title: '下载失败',
-				icon: 'none'
+				title: `下载失败: ${err.errMsg || '未知错误'}`,
+				icon: 'none',
+				duration: 2000
 			});
 		}
 	});
 
 	// 监控下载进度
 	dtask.onProgressUpdate((res) => {
-		// 可以选择在这里更新 UI 进度条
-		// console.log('下载进度' + res.progress);
-		// uni.showLoading 无法动态更新文字，这里简单处理
+		const progress = res.progress || 0;
+		const currentTime = Date.now();
+		const timeDiff = (currentTime - lastProgressTime) / 1000;
+		const downloadedSize = res.totalBytesWritten || 0;
+		const totalSize = res.totalBytesExpectedToWrite || 0;
+
+		// 计算下载速度（KB/s）
+		let speed = 0;
+		if (timeDiff > 0.5) {
+			const sizeDiff = downloadedSize - lastDownloadedSize;
+			speed = Math.floor(sizeDiff / 1024 / timeDiff);
+			lastDownloadedSize = downloadedSize;
+			lastProgressTime = currentTime;
+		}
+
+		// 格式化文件大小
+		const downloadedMB = (downloadedSize / 1024 / 1024).toFixed(2);
+		const totalMB = (totalSize / 1024 / 1024).toFixed(2);
+
+		// 触发进度更新事件
+		uni.$emit('download-progress', {
+			progress: Math.floor(progress),
+			downloadedMB: downloadedMB,
+			totalMB: totalMB,
+			speed: speed.toString()
+		});
+
+		console.log(`[Updater] Progress: ${progress}% (${downloadedMB}MB/${totalMB}MB) Speed: ${speed}KB/s`);
 	});
 }
 

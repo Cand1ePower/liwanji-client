@@ -17,32 +17,38 @@
           <input class="input" type="text" v-model="email" placeholder="pilot@example.com" />
         </view>
 
+        <!-- Username (Register Only) -->
+        <view class="input-group" v-if="!isLogin">
+          <text class="label">用户名</text>
+          <input class="input" type="text" v-model="username" placeholder="输入用户名" />
+        </view>
+
         <!-- Password -->
         <view class="input-group">
           <text class="label">密码</text>
           <input class="input" type="password" v-model="password" placeholder="••••••••" />
         </view>
 
-        <!-- Captcha Row (Register Only) -->
+        <!-- Email Verification Code (Register Only) -->
         <view class="input-group" v-if="!isLogin">
-          <text class="label">CAPTCHA</text>
+          <text class="label">邮箱验证码</text>
           <view class="code-row">
-            <input class="input code-input" type="text" v-model="captchaAnswer" placeholder="" />
-            <view class="captcha-box" @click="loadCaptcha">
-                <image 
-                   v-if="captchaImage" 
-                   :src="captchaImage" 
-                   class="captcha-img" 
-                   mode="scaleToFill"
-                ></image>
-                <view v-else class="captcha-placeholder">点击加载</view>
+            <input class="input code-input" type="text" v-model="captchaAnswer" placeholder="请输入验证码" />
+            <view class="send-code-btn" @click="sendCode" :class="{ disabled: countdown > 0 }">
+                <text class="send-code-text">{{ countdown > 0 ? `${countdown}秒` : '发送验证码' }}</text>
             </view>
           </view>
         </view>
 
+
         <!-- Submit Button -->
         <view class="submit-btn" @click="onSubmit">
           <text class="btn-text">{{ isLogin ? '登录' : '注册' }}</text>
+        </view>
+
+        <!-- Forgot Password Link (Login Only) -->
+        <view class="forgot-password-link" v-if="isLogin" @click="goToResetPassword">
+          <text class="forgot-text">忘记密码？</text>
         </view>
 
         <!-- Toggle Mode -->
@@ -65,15 +71,20 @@ export default {
     return {
       isLogin: true, // true=Login, false=Register
       email: '',
+      username: '',  // 用户名
       password: '',
       captchaAnswer: '',
-      captchaImage: '',
-      captchaId: ''
+      captchaId: '',
+      countdown: 0  // 倒计时秒数
     };
   },
   onLoad() {
-      // Optional: Preload captcha if mode is register?
-      // Usually only needed when switching to register
+    // 如果用户已离线编辑过用户名，预填充
+    const savedNickname = uni.getStorageSync('user_nickname');
+    if (savedNickname && !savedNickname.startsWith('Pilot_')) {
+      // 如果昵称不是默认的 Pilot_ 开头，说明用户自定义过
+      this.username = savedNickname;
+    }
   },
   methods: {
     goBack() {
@@ -88,25 +99,49 @@ export default {
       this.isLogin = !this.isLogin;
       this.password = '';
       this.captchaAnswer = '';
-      if (!this.isLogin && !this.captchaImage) {
-          this.loadCaptcha();
-      }
+      this.captchaId = '';
     },
 
-    async loadCaptcha() {
+    goToResetPassword() {
+      uni.navigateTo({ url: '/pages/auth/reset-password' });
+    },
+
+    async sendCode() {
+      if (this.countdown > 0) return;
+      
+      if (!this.email) {
+        uni.showToast({ title: '请先输入邮箱', icon: 'none' });
+        return;
+      }
+      
       try {
+        uni.showLoading({ title: '发送中...' });
+        
         const res = await request({
           url: '/auth/send_code',
           method: 'POST',
           data: { email: this.email }
         });
         
+        uni.hideLoading();
+        
         if (res && res.data) {
-             this.captchaId = res.data.captcha_id;
-             this.captchaImage = res.data.image;
+          this.captchaId = res.data.captcha_id;
+          uni.showToast({ title: '验证码已发送', icon: 'success' });
+          
+          // 启动60秒倒计时
+          this.countdown = 60;
+          const timer = setInterval(() => {
+            this.countdown--;
+            if (this.countdown <= 0) {
+              clearInterval(timer);
+            }
+          }, 1000);
         }
       } catch (e) {
-        console.error('Fetch Captcha Failed', e);
+        uni.hideLoading();
+        console.error('Send code failed', e);
+        uni.showToast({ title: '发送失败，请重试', icon: 'none' });
       }
     },
 
@@ -131,6 +166,10 @@ export default {
         if (!this.isLogin) {
             payload.captcha_id = this.captchaId;
             payload.answer = this.captchaAnswer;
+            // 如果用户填写了用户名，则发送；否则后端会使用默认生成的昵称
+            if (this.username) {
+              payload.nickname = this.username;
+            }
         }
 
         const res = await request({
@@ -368,30 +407,36 @@ export default {
 .code-input {
   flex: 1;
 }
-.captcha-box {
+.send-code-btn {
     width: 120px;
     height: 50px;
-    background: #e2e8f0;
+    background: #4f46e5;
+    color: #fff;
     border-radius: 12px;
-    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     cursor: pointer;
     flex-shrink: 0;
+    transition: all 0.2s;
     
-    .captcha-img {
-        width: 100%;
-        height: 100%;
+    &:active {
+      transform: scale(0.98);
     }
-    .captcha-placeholder {
-        width: 100%;
-        height: 100%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: #64748b;
-        font-size: 12px;
-        font-weight: bold;
+    
+    &.disabled {
+      background: #a0aec0;
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+    
+    .send-code-text {
+      font-size: 13px;
+      font-weight: bold;
+      white-space: nowrap;
     }
 }
+
 
 .submit-btn {
   background: #4f46e5;
@@ -412,6 +457,20 @@ export default {
     font-size: 16px;
     font-weight: 900;
     letter-spacing: 1px;
+  }
+}
+
+.forgot-password-link {
+  margin-top: 20px;
+  text-align: center;
+  padding: 10px;
+  cursor: pointer;
+  
+  .forgot-text {
+    font-size: 14px;
+    color: #4f46e5;
+    text-decoration: underline;
+    font-weight: 500;
   }
 }
 

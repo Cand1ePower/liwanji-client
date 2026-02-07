@@ -44,37 +44,33 @@
 			</view>
 		</scroll-view>
 
-		<transition name="fade">
-			<LogList 
-				v-if="showLogList"
-				:mode="themeMode"
-				:targetDate="targetDate"
-				:logs="currentDateLogs"
-				@edit="onEditLog"
-				@add="onAddNew"
-				@delete="onDeleteLog"
-				@cancel="onCancelLogList"
-			/>
-		</transition>
+		<LogList 
+			v-if="showLogList"
+			:mode="themeMode"
+			:targetDate="targetDate"
+			:logs="currentDateLogs"
+			@edit="onEditLog"
+			@add="onAddNew"
+			@delete="onDeleteLog"
+			@cancel="onCancelLogList"
+		/>
 		
-		<transition name="fade">
-			<Onboarding
-				v-if="showOnboarding"
-				:mode="themeMode"
-				@done="onOnboardDone"
-			/>
-		</transition>
+		<Onboarding
+			v-if="showOnboarding"
+			:mode="themeMode"
+			@done="onOnboardDone"
+		/>
 		
-		<transition name="fade">
-			<Logger 
-				v-if="showLogger"
-				:mode="themeMode"
-				:targetDate="targetDate"
-				:editLog="editingLog"
-				@save="onSaveLog"
-				@cancel="onCancelLogger"
-			/>
-		</transition>
+		<Logger 
+			v-if="showLogger"
+			:mode="themeMode"
+			:targetDate="targetDate"
+			:editLog="editingLog"
+			@save="onSaveLog"
+			@cancel="onCancelLogger"
+		/>
+
+		<DownloadProgress />
 
 		<view class="nav-dock-container">
 			<view class="nav-dock" :class="navClass">
@@ -115,10 +111,11 @@ import Profile from '@/components/Profile.vue';
 import Logger from '@/components/Logger.vue';
 import Onboarding from '@/components/Onboarding.vue';
 import LogList from '@/components/LogList.vue';
+import DownloadProgress from '@/components/DownloadProgress.vue';
 import DB from '@/common/db.js';
 
 export default {
-	components: { Dashboard, Stats, Profile, Logger, LogList, Onboarding, Resonance },
+	components: { Dashboard, Stats, Profile, Logger, LogList, Onboarding, Resonance, DownloadProgress },
 	data() {
 		return {
 			themeMode: 'AVIATION',
@@ -293,7 +290,6 @@ export default {
 			this.showLogList = false;
 		},
 		async onSaveLog(logData) {
-			let saved = false;
 			try {
 				const todayEnd = new Date();
 				todayEnd.setHours(23,59,59,999);
@@ -302,7 +298,6 @@ export default {
 
 				if(logData.startTime > todayEnd.getTime()) {
 					uni.showToast({ title: 'FUTURE DATE ERROR', icon: 'none' });
-					console.warn('DEBUG: Future date rejected');
 					return;
 				}
 
@@ -311,8 +306,6 @@ export default {
 					logData.id = this.editingLog.id;
 				} else {
 					const existingLogs = await DB.getLogsByDate(logData.startTime);
-					// Debug log count
-					console.log('DEBUG: existing logs count', existingLogs.length);
 					if(existingLogs.length >= 6) {
 						uni.showToast({ title: '已达上限，记录失败', icon: 'none' });
 						return;
@@ -320,14 +313,20 @@ export default {
 				}
 
 				await DB.saveLog(logData);
-				saved = true;
+				
+				// SUCCESS: Close modal immediately for better UX
+				this.showLogger = false;
+				this.showLogList = false;
+				this.editingLog = null;
+				
 				uni.showToast({ title: 'SAVED', icon: 'none' });
+				
+				// Refresh data in background
 				await this.refreshAllData();
-			} catch(e) { console.error('onSaveLog Error:', e); }
-			
-			this.showLogger = false;
-			this.showLogList = false;
-			this.editingLog = null;
+			} catch(e) { 
+				console.error('onSaveLog Error:', e);
+				uni.showToast({ title: 'Save Error', icon: 'none' });
+			}
 		},
 		async refreshAllData() {
 			await this.$nextTick();
