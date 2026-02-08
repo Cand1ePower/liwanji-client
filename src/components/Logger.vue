@@ -42,7 +42,7 @@
 							<block v-else>
 								<view class="instrument-row">
 									<picker mode="time" :value="selectedTime" @change="onTimeChange" class="inst-left">
-										<text class="label">归航时刻 (END)</text>
+										<text class="label">{{ mode === 'AVIATION' ? '归航时刻' : '归还时刻' }} (END)</text>
 										<view class="val-group">
 											<text class="num-big">{{ selectedTime }}</text>
 											<text class="icon-indicator">▼</text>
@@ -75,7 +75,7 @@
 
 						<view class="card glass-panel" :class="cardBg">
 							<view class="panel-header">
-								<text class="label">载荷状态 (LOAD)</text>
+								<text class="label">{{ mode === 'AVIATION' ? '载荷状态' : '魔力强度' }} (LOAD)</text>
 								<text class="status-val" :class="accentColor">{{ getScoreTitle(score) }}</text>
 							</view>
 							<view class="energy-bay">

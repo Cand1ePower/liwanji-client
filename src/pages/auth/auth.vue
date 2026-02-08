@@ -120,7 +120,8 @@ export default {
         const res = await request({
           url: '/auth/send_code',
           method: 'POST',
-          data: { email: this.email }
+          data: { email: this.email },
+          silent: true // 禁止request.js自动弹出Toast，完全由这里控制
         });
         
         uni.hideLoading();
@@ -141,7 +142,27 @@ export default {
       } catch (e) {
         uni.hideLoading();
         console.error('Send code failed', e);
-        uni.showToast({ title: '发送失败，请重试', icon: 'none' });
+        
+        // 优先显示后端返回的错误信息
+        // 注意：request.js reject的是 Error 对象，信息在 message 属性中
+        const errorMsg = e.message || e.msg || e.errMsg || '发送失败，请重试';
+        
+        // 如果是邮箱已注册的错误，使用模态框提示，确保用户看得到
+        if (errorMsg.includes('已注册') || errorMsg.includes('重复')) {
+            uni.showModal({
+                title: '提示',
+                content: errorMsg,
+                showCancel: false,
+                confirmText: '去登录',
+                success: (res) => {
+                    if (res.confirm) {
+                        this.toggleMode(); // 切换到登录模式
+                    }
+                }
+            });
+        } else {
+            uni.showToast({ title: errorMsg, icon: 'none', duration: 3000 });
+        }
       }
     },
 

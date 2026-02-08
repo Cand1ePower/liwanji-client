@@ -8,7 +8,7 @@
     
     <view class="header-unit stagger-1">
       <view class="header-left">
-        <text class="h-title">共鸣雷达</text>
+        <text class="h-title">{{ mode === 'AVIATION' ? '共鸣雷达' : '魔力感知' }}</text>
         <text class="h-sub eng-deco">{{ mode === 'AVIATION' ? 'SIGNAL INTERCEPTOR SYSTEM' : 'CRYSTAL RESONANCE FIELD' }}</text>
       </view>
       <view class="status-badge" :class="mode">
@@ -39,7 +39,7 @@
           </view>
           <view class="hero-text">
             <text class="hero-num" :class="textAccent">{{ stats.yesterday_total || 0 }}</text>
-            <text class="hero-label">昨日起飞总数</text>
+            <text class="hero-label">{{ mode === 'AVIATION' ? '昨日起飞总数' : '昨日咏唱总数' }}</text>
             <text class="hero-eng eng-deco">DAILY ARCHIVE</text>
           </view>
         </view>
@@ -88,7 +88,7 @@
             <view class="user-row">
               <text class="user-id">{{ formatUser(item) }}</text>
               <view class="mode-mini-tag" :class="item.mode">
-                {{ item.mode === 'SOLO' ? (mode==='AVIATION'?'单机':'独奏') : (mode==='AVIATION'?'联队':'共鸣') }}
+                {{ item.mode === 'SOLO' ? (mode==='AVIATION'?'单机':'独咏') : (mode==='AVIATION'?'联队':'共鸣') }}
               </view>
             </view>
             <view class="info-row">

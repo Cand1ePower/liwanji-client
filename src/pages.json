@@ -38,6 +38,12 @@
 				"style": {
 					"navigationStyle": "custom"
 				}
+			},
+			{
+				"path": "pages/common/webview",
+				"style": {
+					"navigationBarTitleText": "详情"
+				}
 			}
 		],
 		"globalStyle": {

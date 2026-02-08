@@ -81,7 +81,7 @@
   
         <view v-else-if="step === 3" class="step-wrapper">
           <text class="step-title">创建账号</text>
-          <text class="step-subtitle">设置密码以保护你的档案</text>
+          <text class="step-subtitle">邮箱验证以保护你的档案</text>
           
           <view class="form-group" style="margin-top: 30px;">
             <text class="label-text">邮箱</text>
@@ -91,7 +91,6 @@
               v-model="account.email" 
               placeholder="name@example.com"
               placeholder-class="modern-placeholder"
-              @blur="loadCaptcha" 
             />
           </view>
           
@@ -108,23 +107,18 @@
           </view>
 
           <view class="form-group">
-            <text class="label-text">验证码</text>
-            <view class="captcha-row">
+            <text class="label-text">邮箱验证码</text>
+            <view class="code-row">
                 <input 
-                  class="modern-input captcha-input" 
+                  class="modern-input code-input" 
                   :class="mode" 
                   v-model="account.captchaAnswer" 
-                  placeholder="输入图片数字"
+                  placeholder="请输入验证码"
                   placeholder-class="modern-placeholder"
                 />
-                <image 
-                   v-if="captchaImage" 
-                   :src="captchaImage" 
-                   class="captcha-img" 
-                   @click="loadCaptcha"
-                   mode="heightFix"
-                ></image>
-                <view v-else class="captcha-placeholder" @click="loadCaptcha">点击获取</view>
+                <view class="send-code-btn" @tap="sendCode" :class="{ disabled: countdown > 0 }">
+                    <text class="send-code-text">{{ countdown > 0 ? `${countdown}秒` : '发送验证码' }}</text>
+                </view>
             </view>
           </view>
         </view>
@@ -182,8 +176,8 @@ export default {
       mbtiIndex: -1,
       profile: { username: '', gender: '', age: '', mbti: '' },
       account: { email: '', password: '', captchaAnswer: '' },
-      captchaImage: '',
       captchaId: '',
+      countdown: 0,
       isAnimating: false
     };
   },
@@ -196,27 +190,61 @@ export default {
   },
   watch: {
     step(newStep) {
-        if (newStep === 3) {
-            this.loadCaptcha();
-        }
+        // Email verification code is sent manually by clicking the button
+        // No automatic loading needed
     }
   },
   methods: {
-    async loadCaptcha() {
-        if (!this.account.email) return;
-        try {
-            const res = await request({
-                url: '/auth/send_code',
-                method: 'POST',
-                data: { email: this.account.email }
-            });
-            if (res && res.data) {
-                this.captchaId = res.data.captcha_id;
-                this.captchaImage = res.data.image;
+    async sendCode() {
+      if (this.countdown > 0) return;
+      
+      if (!this.account.email) {
+        uni.showToast({ title: '请先输入邮箱', icon: 'none' });
+        return;
+      }
+      
+      try {
+        uni.showLoading({ title: '发送中...' });
+        
+        const res = await request({
+          url: '/auth/send_code',
+          method: 'POST',
+          data: { email: this.account.email },
+          silent: true
+        });
+        
+        uni.hideLoading();
+        
+        if (res && res.data) {
+          this.captchaId = res.data.captcha_id;
+          uni.showToast({ title: '验证码已发送到邮箱', icon: 'success', duration: 2000 });
+          
+          // 启动60秒倒计时
+          this.countdown = 60;
+          const timer = setInterval(() => {
+            this.countdown--;
+            if (this.countdown <= 0) {
+              clearInterval(timer);
             }
-        } catch(e) {
-            console.error('Load Captcha Failed', e);
+          }, 1000);
         }
+      } catch (e) {
+        uni.hideLoading();
+        console.error('Send code failed', e);
+        
+        const errorMsg = e.message || e.msg || e.errMsg || '发送失败，请重试';
+        
+        if (errorMsg.includes('已注册') || errorMsg.includes('重复')) {
+            uni.showModal({
+                title: '提示',
+                content: errorMsg + ' 请直接登录或使用其他邮箱注册。',
+                showCancel: false,
+                confirmText: '我知道了'
+            });
+        } else {
+            uni.showToast({ title: errorMsg, icon: 'none', duration: 3000 });
+        }
+      }
     },
     getBtnText() {
       if (this.step === 0) return '开始';
@@ -386,31 +414,34 @@ export default {
 </script>
 
 <style scoped>
-/* Add Captcha Styles */
-.captcha-row {
+/* Email Verification Code Styles */
+.code-row {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
 }
-.captcha-input {
+.code-input {
     flex: 1;
 }
-.captcha-img {
-    height: 50px;
-    width: 120px;
-    background: #eee;
-    border-radius: 8px;
+.send-code-btn {
+    padding: 12px 24px;
+    background: var(--theme-color);
+    color: #fff;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: all 0.3s;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
 }
-.captcha-placeholder {
-    height: 50px;
-    width: 120px;
-    background: #e0e0e0;
-    color: #999;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 12px;
-    border-radius: 8px;
+.send-code-btn.disabled {
+    background: #E5E7EB;
+    color: #9CA3AF;
+    box-shadow: none;
+    cursor: not-allowed;
+}
+.send-code-text {
+    display: block;
 }
 /* ... existing styles ... */
 </style>
