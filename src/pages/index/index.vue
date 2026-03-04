@@ -277,6 +277,8 @@ export default {
 		},
 		async onDeleteLog(log) {
 			await DB.deleteLog(log.id);
+			// 标记 Resonance 需要刷新
+			uni.setStorageSync('resonance_dirty', true);
 			await this.refreshAllData();
 			const logs = await DB.getLogsByDate(this.targetDate);
 			this.currentDateLogs = logs;
@@ -320,6 +322,9 @@ export default {
 				this.editingLog = null;
 				
 				uni.showToast({ title: 'SAVED', icon: 'none' });
+				
+				// 标记 Resonance 需要刷新
+				uni.setStorageSync('resonance_dirty', true);
 				
 				// Refresh data in background
 				await this.refreshAllData();

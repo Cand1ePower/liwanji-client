@@ -1,114 +1,112 @@
 {
-    "name": "李万机",
-    "appid": "__UNI__DB870EC",
-    "description": "Privacy-focused flight logger",
-    "versionName": "0.9.11",
-    "versionCode": 200,
-    "transformPx": false,
-    "app-plus": {
-        "modules": {
-            "SQLite": {},
-            "Geolocation": {},
-            "Maps": {}
+    "name" : "李万机",
+    "appid" : "__UNI__DB870EC",
+    "description" : "Privacy-focused flight logger",
+    "versionName" : "0.9.11",
+    "versionCode" : 200,
+    "transformPx" : false,
+    "app-plus" : {
+        "modules" : {
+            "SQLite" : {},
+            "Geolocation" : {},
+            "Maps" : {}
         },
-        "distribute": {
-            "android": {
-                "permissions": [
+        "distribute" : {
+            "android" : {
+                "permissions" : [
                     "<uses-permission android:name=\"android.permission.ACCESS_COARSE_LOCATION\"/>",
                     "<uses-permission android:name=\"android.permission.ACCESS_FINE_LOCATION\"/>",
                     "<uses-permission android:name=\"android.permission.WRITE_EXTERNAL_STORAGE\"/>"
                 ]
             },
-            "sdkConfigs": {
-                "geolocation": {
-                    "tencent": {
-                        "__platform__": [
-                            "android"
-                        ],
-                        "apikey_ios": "",
-                        "apikey_android": "UITBZ-R3FW4-7EPUB-FRWQT-QIOHK-DSFOV"
+            "sdkConfigs" : {
+                "geolocation" : {
+                    "tencent" : {
+                        "__platform__" : [ "android" ],
+                        "apikey_ios" : "",
+                        "apikey_android" : "UITBZ-R3FW4-7EPUB-FRWQT-QIOHK-DSFOV"
                     }
                 },
-                "maps": {
-                    "tencent": {
-                        "appkey_android": "UITBZ-R3FW4-7EPUB-FRWQT-QIOHK-DSFOV",
-                        "appkey_ios": ""
+                "maps" : {
+                    "tencent" : {
+                        "appkey_android" : "UITBZ-R3FW4-7EPUB-FRWQT-QIOHK-DSFOV",
+                        "appkey_ios" : ""
                     }
                 }
             },
-            "ios": {
-                "dSYMs": false
+            "ios" : {
+                "dSYMs" : false
             },
-            "icons": {
-                "android": {
-                    "hdpi": "Y:/flight/PixPin_2026-02-08_00-06-06.png",
-                    "xhdpi": "Y:/flight/PixPin_2026-02-08_00-06-06.png",
-                    "xxhdpi": "Y:/flight/PixPin_2026-02-08_00-06-06.png",
-                    "xxxhdpi": "Y:/flight/PixPin_2026-02-08_00-06-06.png"
+            "icons" : {
+                "android" : {
+                    "hdpi" : "Y:/flight/PixPin_2026-02-08_00-06-06.png",
+                    "xhdpi" : "Y:/flight/PixPin_2026-02-08_00-06-06.png",
+                    "xxhdpi" : "Y:/flight/PixPin_2026-02-08_00-06-06.png",
+                    "xxxhdpi" : "Y:/flight/PixPin_2026-02-08_00-06-06.png"
                 },
-                "ios": {
-                    "appstore": "unpackage/res/icons/1024x1024.png",
-                    "ipad": {
-                        "app": "unpackage/res/icons/76x76.png",
-                        "app@2x": "unpackage/res/icons/152x152.png",
-                        "notification": "unpackage/res/icons/20x20.png",
-                        "notification@2x": "unpackage/res/icons/40x40.png",
-                        "proapp@2x": "unpackage/res/icons/167x167.png",
-                        "settings": "unpackage/res/icons/29x29.png",
-                        "settings@2x": "unpackage/res/icons/58x58.png",
-                        "spotlight": "unpackage/res/icons/40x40.png",
-                        "spotlight@2x": "unpackage/res/icons/80x80.png"
+                "ios" : {
+                    "appstore" : "unpackage/res/icons/1024x1024.png",
+                    "ipad" : {
+                        "app" : "unpackage/res/icons/76x76.png",
+                        "app@2x" : "unpackage/res/icons/152x152.png",
+                        "notification" : "unpackage/res/icons/20x20.png",
+                        "notification@2x" : "unpackage/res/icons/40x40.png",
+                        "proapp@2x" : "unpackage/res/icons/167x167.png",
+                        "settings" : "unpackage/res/icons/29x29.png",
+                        "settings@2x" : "unpackage/res/icons/58x58.png",
+                        "spotlight" : "unpackage/res/icons/40x40.png",
+                        "spotlight@2x" : "unpackage/res/icons/80x80.png"
                     },
-                    "iphone": {
-                        "app@2x": "unpackage/res/icons/120x120.png",
-                        "app@3x": "unpackage/res/icons/180x180.png",
-                        "notification@2x": "unpackage/res/icons/40x40.png",
-                        "notification@3x": "unpackage/res/icons/60x60.png",
-                        "settings@2x": "unpackage/res/icons/58x58.png",
-                        "settings@3x": "unpackage/res/icons/87x87.png",
-                        "spotlight@2x": "unpackage/res/icons/80x80.png",
-                        "spotlight@3x": "unpackage/res/icons/120x120.png"
+                    "iphone" : {
+                        "app@2x" : "unpackage/res/icons/120x120.png",
+                        "app@3x" : "unpackage/res/icons/180x180.png",
+                        "notification@2x" : "unpackage/res/icons/40x40.png",
+                        "notification@3x" : "unpackage/res/icons/60x60.png",
+                        "settings@2x" : "unpackage/res/icons/58x58.png",
+                        "settings@3x" : "unpackage/res/icons/87x87.png",
+                        "spotlight@2x" : "unpackage/res/icons/80x80.png",
+                        "spotlight@3x" : "unpackage/res/icons/120x120.png"
                     }
                 }
             }
         },
-        "safearea": {
-            "bottom": {
-                "offset": "none"
+        "safearea" : {
+            "bottom" : {
+                "offset" : "none"
             }
         },
-        "privacy": {
-            "prompt": "template",
-            "template": {
-                "title": "服务协议和隐私政策",
-                "message": "请你务必审慎阅读、充分理解\"服务协议\"和\"隐私政策\"各条款。<br/>为了向你提供版本更新、IP定位等服务，我们需要收集你的设备信息和网络状态。<br/>你可阅读<a href=\"/hybrid/html/user_agreement.html\">《用户协议》</a>和<a href=\"/hybrid/html/privacy.html\">《隐私政策》</a>了解详细信息。<br/>如你同意，请点击\"我同意\"开始接受我们的服务。",
-                "buttonAccept": "我同意",
-                "buttonRefuse": "暂不使用",
-                "second": {
-                    "title": "确认提示",
-                    "message": "进入 App 前，你需先同意<a href=\"/hybrid/html/user_agreement.html\">《用户协议》</a>和<a href=\"/hybrid/html/privacy.html\">《隐私政策》</a>，否则将无法使用本应用。",
-                    "buttonAccept": "我知道了",
-                    "buttonRefuse": "退出应用"
+        "privacy" : {
+            "prompt" : "template",
+            "template" : {
+                "title" : "服务协议和隐私政策",
+                "message" : "请你务必审慎阅读、充分理解\"服务协议\"和\"隐私政策\"各条款。<br/>为了向你提供版本更新、IP定位等服务，我们需要收集你的设备信息和网络状态。<br/>你可阅读<a href=\"/hybrid/html/user_agreement.html\">《用户协议》</a>和<a href=\"/hybrid/html/privacy.html\">《隐私政策》</a>了解详细信息。<br/>如你同意，请点击\"我同意\"开始接受我们的服务。",
+                "buttonAccept" : "我同意",
+                "buttonRefuse" : "暂不使用",
+                "second" : {
+                    "title" : "确认提示",
+                    "message" : "进入 App 前，你需先同意<a href=\"/hybrid/html/user_agreement.html\">《用户协议》</a>和<a href=\"/hybrid/html/privacy.html\">《隐私政策》</a>，否则将无法使用本应用。",
+                    "buttonAccept" : "我知道了",
+                    "buttonRefuse" : "退出应用"
                 }
             }
         }
     },
-    "quickapp": {},
-    "mp-weixin": {
-        "appid": "",
-        "setting": {
-            "urlCheck": false
+    "quickapp" : {},
+    "mp-weixin" : {
+        "appid" : "",
+        "setting" : {
+            "urlCheck" : false
         },
-        "usingComponents": true
+        "usingComponents" : true
     },
-    "vueVersion": "3",
-    "h5": {
-        "sdkConfigs": {
-            "maps": {
-                "amap": {
-                    "key": "",
-                    "securityJsCode": "",
-                    "serviceHost": ""
+    "vueVersion" : "3",
+    "h5" : {
+        "sdkConfigs" : {
+            "maps" : {
+                "amap" : {
+                    "key" : "",
+                    "securityJsCode" : "",
+                    "serviceHost" : ""
                 }
             }
         }

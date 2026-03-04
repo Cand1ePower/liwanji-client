@@ -389,11 +389,14 @@ export default {
         console.log('Onboarding: local data saved');
         
         // 2. Sync Profile (If logged in)
-        // Since we registered in Step 3, we should have token now.
-        if (uni.getStorageSync('auth_token')) {
+        // 注意：后端登录接口不返回 token，用 sage_user_id 判断是否已登录
+        const userId = uni.getStorageSync('sage_user_id');
+        if (userId) {
              await request({
                url: '/user/update',
                method: 'POST',
+               // 后端 UpdateUser 期望 Authorization: Bearer <user_id>（纯数字）
+               header: { 'Authorization': `Bearer ${userId}` },
                data: {
                    gender: this.profile.gender,
                    age: this.profile.age,
@@ -401,6 +404,13 @@ export default {
                    nickname: this.profile.username
                }
              });
+             // 同步本地存储的昵称
+             if (this.profile.username) {
+               uni.setStorageSync('sage_user_nickname', this.profile.username);
+             }
+             console.log('Onboarding: profile synced to server');
+        } else {
+          console.warn('Onboarding: no user_id, skip server profile sync');
         }
 
       } catch(e) {
@@ -409,6 +419,7 @@ export default {
       
       this.$emit('done');
     }
+
   }
 };
 </script>

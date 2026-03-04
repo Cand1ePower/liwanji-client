@@ -191,9 +191,15 @@ export default {
   },
   methods: {
     tryAutoRefresh() {
+        // 检测脏标记：Logger 添加或 List 删除后需要强制刷新
+        const dirty = uni.getStorageSync('resonance_dirty');
+        if (dirty) {
+            uni.removeStorageSync('resonance_dirty');
+            this.fetchData();
+            return;
+        }
         const now = Date.now();
         // Refresh if cache is empty OR 10 minutes (600000ms) have passed
-        // Use cachedList length check to avoid re-fetching if component just mounted with empty data but cache was valid (unlikely but safe)
         if (cachedList.length === 0 || now - lastRefreshTime > 600000) {
             this.fetchData();
         }
